@@ -15,7 +15,12 @@
 
   const VISITED_KEY = "famcura_has_visited";
   const MIN_DISPLAY_MS = 750;
-  const AUTH_TIMEOUT_MS = 6500;
+  const IS_LOCAL =
+    !window.location ||
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const AUTH_TIMEOUT_MS = IS_LOCAL ? 6500 : 45000;
 
   const API = window.FamCuraAPI;
   const splashEl = document.getElementById("fcSplash");

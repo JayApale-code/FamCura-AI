@@ -5,7 +5,9 @@
 (function (window) {
   "use strict";
 
-  const DEFAULT_API_BASE = "http://localhost:8080/api/v1";
+  const LOCAL_API_BASE = "http://localhost:8080/api/v1";
+  // Replace with your live Render backend URL + "/api/v1" after deploying famcura-api
+  const PROD_API_BASE = "https://famcura-api.onrender.com/api/v1";
   const ACCESS_TOKEN_KEY = "famcura_access_token";
   const REFRESH_TOKEN_KEY = "famcura_refresh_token";
   const USER_CACHE_KEY = "famcura_user_summary";
@@ -21,12 +23,19 @@
     }
   }
 
+  function isLocalHost() {
+    if (!window.location) return true;
+    const protocol = window.location.protocol;
+    const host = window.location.hostname;
+    return protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host === "";
+  }
+
   function getApiBase() {
     const custom = window.FAMCURA_API_BASE;
     if (typeof custom === "string" && custom.trim()) {
       return custom.replace(/\/+$/, "");
     }
-    return DEFAULT_API_BASE;
+    return isLocalHost() ? LOCAL_API_BASE : PROD_API_BASE;
   }
 
   function readStorage(key) {

@@ -1,0 +1,53 @@
+# ==============================================================================
+# FamCura AI — Render Blueprint (Backend Docker Service + Static Frontend)
+# Documentation: docs/DEPLOYMENT_TIDB_RENDER.md
+# NOTE: No secrets are stored here. Set `sync: false` env vars in Render dashboard.
+# ==============================================================================
+
+services:
+  # 1. Spring Boot REST API (Docker)
+  - type: web
+    name: famcura-api
+    runtime: docker
+    rootDir: backend/carevault
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    autoDeploy: true
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: JPA_DDL_AUTO
+        value: update
+      - key: JPA_SHOW_SQL
+        value: "false"
+      - key: STORAGE_PROVIDER
+        value: local
+      - key: STORAGE_LOCAL_DIR
+        value: /app/uploads
+
+  # 2. Frontend Static Site (HTML/CSS/JS)
+  - type: web
+    name: famcura-web
+    runtime: static
+    staticPublishPath: frontend
+    plan: free
+    autoDeploy: true
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin

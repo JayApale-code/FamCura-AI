@@ -12,6 +12,8 @@ FamCura AI is a full-stack healthcare management platform built with Java 21, Sp
 - `frontend/` — Classic Premium animated & interactive HTML5 / CSS3 / JavaScript UI
 - `docs/ENVIRONMENT_SETUP.md` — Windows 11 & VS Code secrets setup guide
 - `docs/DATABASE_MIGRATION_TO_FAMCURA.sql` — Safe, non-destructive migration guide from `carevault_db` to `famcura_db`
+- `docs/DEPLOYMENT_TIDB_RENDER.md` — Production deployment guide for **TiDB Cloud + Render**
+- `render.yaml` & `backend/carevault/Dockerfile` — Render deployment configuration
 
 ## Quick Start
 

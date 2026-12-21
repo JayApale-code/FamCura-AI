@@ -1,0 +1,16 @@
+# Exclude build artifacts, local secrets, and user files from Docker image
+target/
+uploads/
+HELP.md
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+*.tmp
+*.dump
+*.dumpstream
+*_backup.sql
+.env
+.env.*
+**/application-local.properties

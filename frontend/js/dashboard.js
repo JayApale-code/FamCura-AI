@@ -11,7 +11,12 @@
   const Loader = window.FamCuraLoader;
   const Theme = window.FamCuraTheme;
 
-  const AUTH_TIMEOUT_MS = 6500;
+  const IS_LOCAL =
+    !window.location ||
+    window.location.protocol === "file:" ||
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const AUTH_TIMEOUT_MS = IS_LOCAL ? 6500 : 45000;
 
   function withTimeout(promise, ms) {
     return new Promise(function (resolve, reject) {
