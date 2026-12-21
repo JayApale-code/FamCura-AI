@@ -1,0 +1,455 @@
+/**
+ * FamCura AI — Reusable UI Utilities
+ * Toast notifications, animated modals, confirmation dialogs, sidebar shell,
+ * formatting helpers, and inline form validation.
+ */
+(function (window, document) {
+  "use strict";
+
+  const ICONS = {
+    success:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+    error:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+    warning:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+    info:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+    close:
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    trash:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>'
+  };
+
+  const AVATAR_TONES = ["tone-teal", "tone-blue", "tone-green", "tone-amber", "tone-slate"];
+
+  function escapeHtml(value) {
+    if (value === null || value === undefined) return "";
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeImageUrl(url) {
+    if (typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) {
+      return trimmed;
+    }
+    return "";
+  }
+
+  function getInitials(name) {
+    if (!name || typeof name !== "string") return "CV";
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "CV";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function getAvatarTone(seed) {
+    const str = String(seed || "");
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return AVATAR_TONES[hash % AVATAR_TONES.length];
+  }
+
+  function renderAvatarHtml(name, imageUrl, sizeClass) {
+    const classes = ["avatar", getAvatarTone(name), sizeClass || ""].filter(Boolean).join(" ");
+    const safeUrl = safeImageUrl(imageUrl);
+    if (safeUrl) {
+      return (
+        '<div class="' + classes + '">' +
+        '<img src="' + escapeHtml(safeUrl) + '" alt="' + escapeHtml(name || "Profile") + '" loading="lazy" />' +
+        "</div>"
+      );
+    }
+    return '<div class="' + classes + '" aria-hidden="true">' + escapeHtml(getInitials(name)) + "</div>";
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return "Not specified";
+    const date = new Date(dateStr.length === 10 ? dateStr + "T00:00:00" : dateStr);
+    if (Number.isNaN(date.getTime())) return String(dateStr);
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(date);
+  }
+
+  function formatEnumLabel(value) {
+    if (!value) return "Not specified";
+    return String(value)
+      .toLowerCase()
+      .split("_")
+      .map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(" ");
+  }
+
+  /* ------------------------------------------------------------------
+     Toast Notifications
+     ------------------------------------------------------------------ */
+  function ensureToastStack() {
+    let stack = document.getElementById("cvToastStack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "cvToastStack";
+      stack.className = "toast-stack";
+      stack.setAttribute("aria-live", "polite");
+      stack.setAttribute("aria-atomic", "true");
+      document.body.appendChild(stack);
+    }
+    return stack;
+  }
+
+  function showToast(options) {
+    const opts = typeof options === "string" ? { message: options } : options || {};
+    const type = ["success", "error", "warning", "info"].includes(opts.type) ? opts.type : "info";
+    const duration = typeof opts.duration === "number" ? opts.duration : type === "error" ? 5200 : 3800;
+    const defaultTitles = {
+      success: "Saved",
+      error: "Action failed",
+      warning: "Attention",
+      info: "Notice"
+    };
+    const title = opts.title || defaultTitles[type];
+    const message = opts.message || "";
+
+    const stack = ensureToastStack();
+    const el = document.createElement("div");
+    el.className = "toast toast-" + type;
+    el.setAttribute("role", type === "error" ? "alert" : "status");
+    el.style.setProperty("--toast-duration", duration + "ms");
+
+    el.innerHTML =
+      '<div class="toast-icon">' + ICONS[type] + "</div>" +
+      '<div class="toast-content">' +
+        '<div class="toast-title">' + escapeHtml(title) + "</div>" +
+        (message ? '<div class="toast-message">' + escapeHtml(message) + "</div>" : "") +
+      "</div>" +
+      '<button type="button" class="toast-close" aria-label="Dismiss notification">' + ICONS.close + "</button>" +
+      '<div class="toast-progress"></div>';
+
+    let closed = false;
+    const dismiss = function () {
+      if (closed) return;
+      closed = true;
+      el.classList.add("is-leaving");
+      window.setTimeout(function () {
+        el.remove();
+      }, 210);
+    };
+
+    el.querySelector(".toast-close").addEventListener("click", dismiss);
+    stack.appendChild(el);
+    window.setTimeout(dismiss, duration);
+  }
+
+  /* ------------------------------------------------------------------
+     Modal Controller (animated open/close + Escape + backdrop click)
+     ------------------------------------------------------------------ */
+  const modalState = new WeakMap();
+
+  function openModal(modalEl, triggerEl) {
+    if (!modalEl) return;
+    const previousFocus = triggerEl || document.activeElement;
+    modalState.set(modalEl, { previousFocus: previousFocus });
+
+    modalEl.classList.remove("closing");
+    modalEl.classList.add("open");
+    modalEl.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+
+    const focusTarget = modalEl.querySelector(
+      "[data-autofocus], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])"
+    );
+    if (focusTarget) {
+      window.setTimeout(function () {
+        focusTarget.focus();
+      }, 60);
+    }
+  }
+
+  function closeModal(modalEl) {
+    if (!modalEl || !modalEl.classList.contains("open")) return;
+    modalEl.classList.add("closing");
+    modalEl.setAttribute("aria-hidden", "true");
+
+    window.setTimeout(function () {
+      modalEl.classList.remove("open", "closing");
+      if (!document.querySelector(".modal-backdrop.open")) {
+        document.body.classList.remove("modal-open");
+      }
+      const state = modalState.get(modalEl);
+      if (state && state.previousFocus && typeof state.previousFocus.focus === "function") {
+        state.previousFocus.focus();
+      }
+    }, 180);
+  }
+
+  function bindModalEvents(modalEl) {
+    if (!modalEl || modalEl.dataset.cvBound === "true") return;
+    modalEl.dataset.cvBound = "true";
+
+    modalEl.querySelectorAll("[data-modal-close]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closeModal(modalEl);
+      });
+    });
+
+    modalEl.addEventListener("click", function (event) {
+      if (event.target === modalEl) {
+        closeModal(modalEl);
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    const openModals = document.querySelectorAll(".modal-backdrop.open");
+    if (openModals.length > 0) {
+      closeModal(openModals[openModals.length - 1]);
+    }
+  });
+
+  /* ------------------------------------------------------------------
+     Reusable Confirmation Dialog
+     ------------------------------------------------------------------ */
+  function confirmDialog(options) {
+    const opts = options || {};
+    return new Promise(function (resolve) {
+      let backdrop = document.getElementById("cvConfirmModal");
+      if (!backdrop) {
+        backdrop = document.createElement("div");
+        backdrop.id = "cvConfirmModal";
+        backdrop.className = "modal-backdrop";
+        backdrop.setAttribute("role", "dialog");
+        backdrop.setAttribute("aria-modal", "true");
+        backdrop.setAttribute("aria-hidden", "true");
+        backdrop.innerHTML =
+          '<div class="modal-dialog modal-sm">' +
+            '<div class="modal-body">' +
+              '<div class="confirm-icon" id="cvConfirmIcon">' + ICONS.trash + "</div>" +
+              '<h2 class="modal-title" id="cvConfirmTitle">Confirm action</h2>' +
+              '<p class="confirm-message" id="cvConfirmMessage" style="margin-top:8px;"></p>' +
+            "</div>" +
+            '<div class="modal-footer">' +
+              '<button type="button" class="btn btn-secondary" id="cvConfirmCancel">Cancel</button>' +
+              '<button type="button" class="btn btn-danger" id="cvConfirmOk">Confirm</button>' +
+            "</div>" +
+          "</div>";
+        document.body.appendChild(backdrop);
+      }
+
+      const titleEl = backdrop.querySelector("#cvConfirmTitle");
+      const msgEl = backdrop.querySelector("#cvConfirmMessage");
+      const okBtn = backdrop.querySelector("#cvConfirmOk");
+      const cancelBtn = backdrop.querySelector("#cvConfirmCancel");
+      const iconEl = backdrop.querySelector("#cvConfirmIcon");
+
+      titleEl.textContent = opts.title || "Are you sure?";
+      msgEl.textContent = opts.message || "This action cannot be undone.";
+      okBtn.textContent = opts.confirmText || "Confirm";
+      cancelBtn.textContent = opts.cancelText || "Cancel";
+      okBtn.className = opts.variant === "primary" ? "btn btn-primary" : "btn btn-danger";
+      iconEl.innerHTML = opts.variant === "primary" ? ICONS.info : ICONS.trash;
+      if (opts.variant === "primary") {
+        iconEl.style.backgroundColor = "var(--teal-50)";
+        iconEl.style.color = "var(--teal-700)";
+      } else {
+        iconEl.style.backgroundColor = "var(--red-50)";
+        iconEl.style.color = "var(--red-600)";
+      }
+
+      let settled = false;
+      const finish = function (result) {
+        if (settled) return;
+        settled = true;
+        backdrop.removeEventListener("click", onBackdrop);
+        document.removeEventListener("keydown", onEsc);
+        closeModal(backdrop);
+        resolve(result);
+      };
+
+      const onBackdrop = function (event) {
+        if (event.target === backdrop) finish(false);
+      };
+      const onEsc = function (event) {
+        if (event.key === "Escape") finish(false);
+      };
+
+      okBtn.onclick = function () {
+        finish(true);
+      };
+      cancelBtn.onclick = function () {
+        finish(false);
+      };
+      backdrop.addEventListener("click", onBackdrop);
+      document.addEventListener("keydown", onEsc);
+      openModal(backdrop);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Form Validation Helpers
+     ------------------------------------------------------------------ */
+  function clearFieldErrors(formEl) {
+    if (!formEl) return;
+    formEl.querySelectorAll(".is-invalid").forEach(function (input) {
+      input.classList.remove("is-invalid");
+      input.removeAttribute("aria-invalid");
+    });
+    formEl.querySelectorAll("[data-error-for]").forEach(function (el) {
+      el.textContent = "";
+    });
+  }
+
+  function applyFieldErrors(formEl, fieldErrors) {
+    if (!formEl || !fieldErrors || typeof fieldErrors !== "object") return;
+    let firstInvalid = null;
+    Object.keys(fieldErrors).forEach(function (field) {
+      const input = formEl.querySelector('[name="' + field + '"]');
+      const errorEl = formEl.querySelector('[data-error-for="' + field + '"]');
+      if (input) {
+        input.classList.add("is-invalid");
+        input.setAttribute("aria-invalid", "true");
+        if (!firstInvalid) firstInvalid = input;
+      }
+      if (errorEl) {
+        errorEl.textContent = fieldErrors[field];
+      }
+    });
+    if (firstInvalid) firstInvalid.focus();
+  }
+
+  function setButtonLoading(buttonEl, isLoading, loadingLabel) {
+    if (!buttonEl) return;
+    if (isLoading) {
+      if (!buttonEl.dataset.originalHtml) {
+        buttonEl.dataset.originalHtml = buttonEl.innerHTML;
+      }
+      buttonEl.disabled = true;
+      const onAccent =
+        buttonEl.classList.contains("btn-primary") || buttonEl.classList.contains("btn-danger");
+      if (window.FamCuraLoader) {
+        buttonEl.innerHTML = window.FamCuraLoader.renderHtml({
+          size: "sm",
+          label: loadingLabel || "Saving...",
+          onAccent: onAccent,
+          showLogo: false
+        });
+      } else {
+        buttonEl.innerHTML =
+          '<span class="btn-spinner" aria-hidden="true"></span>' +
+          "<span>" + escapeHtml(loadingLabel || "Saving...") + "</span>";
+      }
+    } else {
+      buttonEl.disabled = false;
+      if (buttonEl.dataset.originalHtml) {
+        buttonEl.innerHTML = buttonEl.dataset.originalHtml;
+        delete buttonEl.dataset.originalHtml;
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Sidebar Shell & Authenticated User Display
+     ------------------------------------------------------------------ */
+  function updateSidebarUser(user) {
+    const nameEl = document.getElementById("sidebarUserName");
+    const emailEl = document.getElementById("sidebarUserEmail");
+    const avatarWrap = document.getElementById("sidebarUserAvatar");
+    if (!user) return;
+    if (nameEl) nameEl.textContent = user.fullName || "FamCura Member";
+    if (emailEl) emailEl.textContent = user.email || "";
+    if (avatarWrap) {
+      avatarWrap.outerHTML = renderAvatarHtml(user.fullName || "CV", null, "avatar-sm").replace(
+        "<div ",
+        '<div id="sidebarUserAvatar" '
+      );
+    }
+  }
+
+  function initShell() {
+    const sidebar = document.getElementById("appSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    const closeBtn = document.getElementById("sidebarCloseBtn");
+    const logoutBtn = document.getElementById("sidebarLogoutBtn");
+
+    const closeSidebar = function () {
+      if (sidebar) sidebar.classList.remove("open");
+      if (overlay) overlay.classList.remove("open");
+      document.body.classList.remove("modal-open");
+    };
+
+    const openSidebar = function () {
+      if (sidebar) sidebar.classList.add("open");
+      if (overlay) overlay.classList.add("open");
+      document.body.classList.add("modal-open");
+    };
+
+    if (menuBtn) menuBtn.addEventListener("click", openSidebar);
+    if (closeBtn) closeBtn.addEventListener("click", closeSidebar);
+    if (overlay) overlay.addEventListener("click", closeSidebar);
+
+    if (logoutBtn && window.FamCuraAPI) {
+      logoutBtn.addEventListener("click", async function () {
+        setButtonLoading(logoutBtn, true, "Signing out...");
+        try {
+          await window.FamCuraAPI.auth.logout();
+          showToast({ type: "success", title: "Signed out", message: "Your session has ended safely." });
+          window.setTimeout(function () {
+            window.location.href = "login.html";
+          }, 320);
+        } catch (_) {
+          window.location.href = "login.html";
+        }
+      });
+    }
+
+    if (window.FamCuraAPI) {
+      const cached = window.FamCuraAPI.getCachedUser();
+      if (cached) updateSidebarUser(cached);
+    }
+
+    window.addEventListener("famcura:session-expired", function () {
+      showToast({
+        type: "warning",
+        title: "Session expired",
+        message: "Please sign in again to continue managing your health records."
+      });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(bindModalEvents);
+  }
+
+  window.FamCuraUI = {
+    escapeHtml: escapeHtml,
+    safeImageUrl: safeImageUrl,
+    getInitials: getInitials,
+    getAvatarTone: getAvatarTone,
+    renderAvatarHtml: renderAvatarHtml,
+    formatDate: formatDate,
+    formatEnumLabel: formatEnumLabel,
+    toast: showToast,
+    openModal: openModal,
+    closeModal: closeModal,
+    bindModalEvents: bindModalEvents,
+    confirm: confirmDialog,
+    clearFieldErrors: clearFieldErrors,
+    applyFieldErrors: applyFieldErrors,
+    setButtonLoading: setButtonLoading,
+    updateSidebarUser: updateSidebarUser,
+    initShell: initShell
+  };
+})(window, document);

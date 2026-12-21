@@ -1,0 +1,36 @@
+# Local Secrets & Environment Files
+application-local.properties
+**/application-local.properties
+.env
+.env.*
+!.env.example
+!**/application-local.properties.example
+
+# Uploaded Medical Documents (never commit user health files)
+uploads/
+**/uploads/
+
+# Build, Logs & Temporary / Backup Files
+target/
+**/target/
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.pid
+*.dump
+*.dumpstream
+*_backup.sql
+
+# IDE / OS
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Unused legacy backend scaffold
+/backend/pom.xml
+/backend/src/

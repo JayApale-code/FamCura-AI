@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Members — FamCura</title>
+  <meta name="description" content="Manage family member health profiles securely inside FamCura." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Drawer Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true">
+            <img src="assets/famcura-logo.svg" alt="" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li>
+              <a href="dashboard.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="family.html" class="nav-link active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Family Members</span>
+              </a>
+            </li>
+            <li>
+              <a href="vault.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                <span>Medical Vault</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="medications.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                <span>Medications</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="metrics.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Health Metrics</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="appointments.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                <span>Appointments</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="summary.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>AI Summary</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li>
+              <a href="settings.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">CV</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>FamCura</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Family Members</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-chip" title="All requests are authenticated with JWT">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>HIPAA-style JWT Protected</span>
+          </span>
+          <a href="settings.html" class="btn-icon" title="Account settings" aria-label="Open account settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content animate-page">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Family Members</h1>
+            <p>Organize health profiles, blood groups, and emergency contact details for everyone in your family circle.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="refreshMembersBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="addMemberBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Add Family Member</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Row -->
+        <section class="kpi-grid" id="familyKpiGrid" aria-label="Family overview">
+          <div class="card kpi-card animate-card" style="--stagger-index:0;">
+            <div class="kpi-icon tone-teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpiTotalMembers">—</div>
+              <div class="kpi-label">Active Profiles</div>
+            </div>
+          </div>
+          <div class="card kpi-card animate-card" style="--stagger-index:1;">
+            <div class="kpi-icon tone-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpiPrimaryMember">—</div>
+              <div class="kpi-label">Primary Member</div>
+            </div>
+          </div>
+          <div class="card kpi-card animate-card" style="--stagger-index:2;">
+            <div class="kpi-icon tone-amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpiBloodGroups">—</div>
+              <div class="kpi-label">Recorded Blood Groups</div>
+            </div>
+          </div>
+          <div class="card kpi-card animate-card" style="--stagger-index:3;">
+            <div class="kpi-icon tone-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <div class="kpi-value" id="kpiWithContact">—</div>
+              <div class="kpi-label">With Contact Info</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search & Filter Toolbar -->
+        <section class="card toolbar-card" id="familyToolbar" aria-label="Search and filter family members">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input
+                type="search"
+                id="memberSearchInput"
+                class="search-input"
+                placeholder="Search by name, relationship, blood group, phone, or notes..."
+                aria-label="Search family members"
+              />
+              <button type="button" id="clearSearchBtn" class="search-clear-btn hidden" aria-label="Clear search">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="toolbar-selects">
+              <select id="bloodGroupFilter" class="filter-select" aria-label="Filter by blood group">
+                <option value="ALL">All Blood Groups</option>
+                <option value="A_POSITIVE">A+</option>
+                <option value="A_NEGATIVE">A-</option>
+                <option value="B_POSITIVE">B+</option>
+                <option value="B_NEGATIVE">B-</option>
+                <option value="AB_POSITIVE">AB+</option>
+                <option value="AB_NEGATIVE">AB-</option>
+                <option value="O_POSITIVE">O+</option>
+                <option value="O_NEGATIVE">O-</option>
+                <option value="UNKNOWN">Unknown</option>
+              </select>
+
+              <select id="memberSortSelect" class="filter-select" aria-label="Sort family members">
+                <option value="PRIMARY">Sort: Primary First</option>
+                <option value="NAME_ASC">Name (A–Z)</option>
+                <option value="NAME_DESC">Name (Z–A)</option>
+                <option value="AGE_DESC">Age (Oldest First)</option>
+                <option value="AGE_ASC">Age (Youngest First)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div class="filter-pills" id="relationshipFilterPills" role="group" aria-label="Filter by relationship">
+              <button type="button" class="filter-pill active" data-relationship="ALL">All</button>
+              <button type="button" class="filter-pill" data-relationship="SELF">Self</button>
+              <button type="button" class="filter-pill" data-relationship="SPOUSE">Spouse</button>
+              <button type="button" class="filter-pill" data-relationship="FATHER">Father</button>
+              <button type="button" class="filter-pill" data-relationship="MOTHER">Mother</button>
+              <button type="button" class="filter-pill" data-relationship="SON">Son</button>
+              <button type="button" class="filter-pill" data-relationship="DAUGHTER">Daughter</button>
+              <button type="button" class="filter-pill" data-relationship="OTHER">Other</button>
+            </div>
+            <span id="resultsMeta" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;"></span>
+          </div>
+        </section>
+
+        <!-- Dynamic Cards Grid / Loading Skeletons -->
+        <section id="membersGrid" class="members-grid" aria-label="Family member profiles"></section>
+
+        <!-- Empty / Error / Auth State Container -->
+        <section id="familyStateContainer" class="hidden"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Family Member Modal -->
+  <div class="modal-backdrop" id="memberFormModal" role="dialog" aria-modal="true" aria-labelledby="memberFormModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="memberFormModalTitle">Add Family Member</h2>
+          <p class="modal-subtitle" id="memberFormModalSubtitle">Create a dedicated health profile under your FamCura account.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="memberForm" novalidate style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group span-2">
+              <label for="memberFullName" class="form-label">Full Name <span class="req">*</span></label>
+              <input type="text" id="memberFullName" name="fullName" class="form-control" maxlength="120" placeholder="e.g., Meera Rao" required />
+              <div class="form-error" data-error-for="fullName"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberRelationship" class="form-label">Relationship <span class="req">*</span></label>
+              <select id="memberRelationship" name="relationship" class="form-control" required>
+                <option value="">Select relationship</option>
+                <option value="SELF">Self</option>
+                <option value="FATHER">Father</option>
+                <option value="MOTHER">Mother</option>
+                <option value="SPOUSE">Spouse</option>
+                <option value="SON">Son</option>
+                <option value="DAUGHTER">Daughter</option>
+                <option value="OTHER">Other</option>
+              </select>
+              <div class="form-error" data-error-for="relationship"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberDob" class="form-label">Date of Birth</label>
+              <input type="date" id="memberDob" name="dateOfBirth" class="form-control" />
+              <div class="form-error" data-error-for="dateOfBirth"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberGender" class="form-label">Gender</label>
+              <select id="memberGender" name="gender" class="form-control">
+                <option value="">Prefer to leave blank</option>
+                <option value="FEMALE">Female</option>
+                <option value="MALE">Male</option>
+                <option value="OTHER">Other</option>
+                <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+              </select>
+              <div class="form-error" data-error-for="gender"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberBloodGroup" class="form-label">Blood Group</label>
+              <select id="memberBloodGroup" name="bloodGroup" class="form-control">
+                <option value="UNKNOWN">Unknown</option>
+                <option value="A_POSITIVE">A+</option>
+                <option value="A_NEGATIVE">A-</option>
+                <option value="B_POSITIVE">B+</option>
+                <option value="B_NEGATIVE">B-</option>
+                <option value="AB_POSITIVE">AB+</option>
+                <option value="AB_NEGATIVE">AB-</option>
+                <option value="O_POSITIVE">O+</option>
+                <option value="O_NEGATIVE">O-</option>
+              </select>
+              <div class="form-error" data-error-for="bloodGroup"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberPhone" class="form-label">Phone Number</label>
+              <input type="tel" id="memberPhone" name="phoneNumber" class="form-control" maxlength="30" placeholder="+91 98765 43210" />
+              <div class="form-error" data-error-for="phoneNumber"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="memberEmail" class="form-label">Email Address</label>
+              <input type="email" id="memberEmail" name="email" class="form-control" maxlength="180" placeholder="name@example.com" />
+              <div class="form-error" data-error-for="email"></div>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="memberImageUrl" class="form-label">Profile Image URL</label>
+              <input type="url" id="memberImageUrl" name="profileImageUrl" class="form-control" maxlength="500" placeholder="https://... or /assets/avatar.png (optional)" />
+              <div class="form-error" data-error-for="profileImageUrl"></div>
+            </div>
+
+            <div class="form-group span-2">
+              <div class="form-label-row">
+                <label for="memberNotes" class="form-label">Health Notes &amp; Allergies</label>
+                <span class="char-counter" id="notesCharCounter">0 / 1000</span>
+              </div>
+              <textarea id="memberNotes" name="notes" class="form-control" maxlength="1000" placeholder="Allergies, chronic conditions, preferred physician, or emergency notes..."></textarea>
+              <div class="form-error" data-error-for="notes"></div>
+            </div>
+
+            <div class="form-group span-2">
+              <div class="form-checkbox-row">
+                <div class="pref-info">
+                  <div class="pref-title">Set as primary profile</div>
+                  <div class="pref-desc">Selected by default when uploading new prescriptions and viewing summaries.</div>
+                </div>
+                <label class="toggle-switch" aria-label="Set as primary profile">
+                  <input type="checkbox" name="primaryMember" id="memberPrimary" />
+                  <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveMemberBtn">
+            <span>Add Member</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Family Member Details Modal -->
+  <div class="modal-backdrop" id="memberViewModal" role="dialog" aria-modal="true" aria-labelledby="memberViewModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm" style="max-width:540px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="memberViewModalTitle">Profile Details</h2>
+          <p class="modal-subtitle">Summary of stored family member information.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="memberViewBody"></div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-danger-outline btn-sm" id="viewDeleteMemberBtn">Remove</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-secondary" data-modal-close>Close</button>
+          <button type="button" class="btn btn-primary" id="viewEditMemberBtn">Edit Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/family.js"></script>
+</body>
+</html>

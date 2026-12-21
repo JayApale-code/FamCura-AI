@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FamCura — AI-Powered Family Health Management</title>
+  <meta name="description" content="Every Family. Every Health Record. Every Care." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+</head>
+<body>
+  <main class="fc-splash" id="fcSplash" aria-label="FamCura application initialization">
+    <div class="fc-splash-inner">
+      <!-- Emblem: Circular medical blue/teal/green rotating ring + official FamCura house-family logo -->
+      <div class="fc-splash-emblem" aria-hidden="true">
+        <svg class="fc-splash-emblem-ring fc-ring-svg" viewBox="0 0 120 120">
+          <circle class="fc-ring-track" cx="60" cy="60" r="55" stroke-width="3.2" />
+          <circle class="fc-ring-arc-blue" cx="60" cy="60" r="55" stroke-width="3.8" stroke-dasharray="110 240" stroke-dashoffset="0" />
+          <circle class="fc-ring-arc-green" cx="60" cy="60" r="55" stroke-width="3.8" stroke-dasharray="28 322" stroke-dashoffset="-122" />
+          <circle class="fc-ring-arc-teal" cx="60" cy="60" r="47.5" stroke-width="2.2" stroke-dasharray="88 214" />
+        </svg>
+        <div class="fc-splash-logo-frame">
+          <img src="assets/famcura-logo.svg" alt="FamCura logo showing a house protecting a family" />
+        </div>
+      </div>
+
+      <!-- Brand & Tagline -->
+      <h1 class="fc-splash-brand">Fam<span class="fc-brand-accent">Cura</span></h1>
+      <p class="fc-splash-tagline">Every Family. Every Health Record. Every Care.</p>
+      <p class="fc-splash-desc">AI-Powered Family Health Management</p>
+
+      <!-- Live Animated Status & Subtle ECG Pulse -->
+      <div class="fc-splash-status" id="fcSplashStatus" role="status" aria-live="polite">
+        <svg class="fc-ecg-line" viewBox="0 0 140 24" aria-hidden="true">
+          <path class="fc-ecg-track" d="M2 12 H44 L51 5 L58 19 L65 3 L72 15 L77 12 H138" />
+          <path class="fc-ecg-pulse" d="M2 12 H44 L51 5 L58 19 L65 3 L72 15 L77 12 H138" />
+        </svg>
+        <span class="fc-splash-status-text" id="fcSplashStatusText">
+          Initializing secure workspace<span class="fc-loader-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        </span>
+      </div>
+
+      <!-- First-time visitor or offline recovery actions (hidden during active initialization) -->
+      <div class="fc-splash-actions hidden" id="fcSplashActions"></div>
+    </div>
+
+    <footer class="fc-splash-footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      <span>Encrypted JWT Sessions · Private Family Health Workspace</span>
+    </footer>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/splash.js"></script>
+</body>
+</html>

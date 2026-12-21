@@ -1,0 +1,23 @@
+# ==============================================================================
+# FamCura AI - Local Development Configuration TEMPLATE
+# ==============================================================================
+# Copy this file to `application-local.properties` in the same folder and fill
+# in your local values. `application-local.properties` is ignored by Git.
+#
+# Prefer OS environment variables for real/shared environments. Any matching OS
+# environment variable automatically overrides values in this file.
+# ==============================================================================
+
+# MySQL Database (if upgrading from carevault_db, run docs/DATABASE_MIGRATION_TO_FAMCURA.sql first)
+DB_URL=jdbc:mysql://localhost:3306/famcura_db
+DB_USERNAME=root
+DB_PASSWORD=YOUR_MYSQL_PASSWORD_HERE
+
+# JWT Secret (minimum 32-byte / 256-bit Base64 string, e.g. generated with PowerShell)
+JWT_SECRET=YOUR_BASE64_256BIT_JWT_SECRET_HERE
+
+# Google Gemini API Key (from Google AI Studio)
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
+
+# Local file upload folder (relative to backend/carevault working directory)
+STORAGE_LOCAL_DIR=./uploads

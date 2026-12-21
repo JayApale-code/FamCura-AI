@@ -1,0 +1,168 @@
+/* ==========================================================================
+   FamCura AI — Design System Tokens
+   Classic Premium Healthcare SaaS Palette (Light + Dark)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Surfaces (Clean white & soft neutral greys) */
+  --bg-app: #f4f7f9;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafc;
+  --bg-surface-hover: #f1f5f9;
+  --bg-sidebar: #ffffff;
+  --bg-input: #ffffff;
+  --bg-skeleton-base: #e9eff4;
+  --bg-skeleton-shine: #f5f8fa;
+  --bg-backdrop: rgba(15, 23, 42, 0.42);
+
+  /* Text Hierarchy */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* Borders & Dividers */
+  --border-subtle: #e9eef3;
+  --border-default: #dbe3ec;
+  --border-strong: #c5d1de;
+
+  /* Medical Accent Palette (Teal, Steel Blue, Subtle Green) */
+  --teal-50: #f0fdfa;
+  --teal-100: #ccfbf1;
+  --teal-200: #99f6e4;
+  --teal-600: #0d9488;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-600: #0284c7;
+  --blue-700: #0369a1;
+
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-600: #16a34a;
+  --green-700: #15803d;
+
+  --amber-50: #fffbeb;
+  --amber-100: #fef3c7;
+  --amber-700: #b45309;
+
+  --red-50: #fef2f2;
+  --red-100: #fee2e2;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+
+  /* Semantic Aliases */
+  --accent-primary: var(--teal-700);
+  --accent-primary-hover: var(--teal-800);
+  --accent-primary-soft: var(--teal-50);
+  --accent-primary-border: #b2e6df;
+  --accent-secondary: var(--blue-700);
+  --accent-secondary-soft: var(--blue-50);
+  --accent-success: var(--green-700);
+  --accent-success-soft: var(--green-50);
+  --focus-ring: rgba(15, 118, 110, 0.22);
+
+  /* Shadows (Subtle, crisp elevation) */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 20px -6px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --sidebar-width: 264px;
+  --topbar-height: 68px;
+  --content-max: 1240px;
+
+  /* Z-index Scale */
+  --z-base: 1;
+  --z-topbar: 40;
+  --z-sidebar: 60;
+  --z-overlay: 55;
+  --z-modal: 90;
+  --z-toast: 110;
+
+  /* Motion Curves */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 360ms;
+}
+
+[data-theme="dark"] {
+  --bg-app: #0f1722;
+  --bg-surface: #162130;
+  --bg-surface-alt: #1b2839;
+  --bg-surface-hover: #213044;
+  --bg-sidebar: #131c29;
+  --bg-input: #101925;
+  --bg-skeleton-base: #1d2a3c;
+  --bg-skeleton-shine: #27384f;
+  --bg-backdrop: rgba(3, 8, 16, 0.66);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #1f2d40;
+  --border-default: #29394f;
+  --border-strong: #374b66;
+
+  --teal-50: rgba(20, 184, 166, 0.14);
+  --teal-100: rgba(20, 184, 166, 0.22);
+  --teal-200: rgba(45, 212, 191, 0.32);
+  --teal-600: #14b8a6;
+  --teal-700: #0d9488;
+  --teal-800: #0f766e;
+
+  --blue-50: rgba(56, 189, 248, 0.14);
+  --blue-100: rgba(56, 189, 248, 0.22);
+  --blue-600: #38bdf8;
+  --blue-700: #0ea5e9;
+
+  --green-50: rgba(34, 197, 94, 0.14);
+  --green-100: rgba(34, 197, 94, 0.22);
+  --green-600: #22c55e;
+  --green-700: #4ade80;
+
+  --amber-50: rgba(245, 158, 11, 0.14);
+  --amber-100: rgba(245, 158, 11, 0.22);
+  --amber-700: #fbbf24;
+
+  --red-50: rgba(239, 68, 68, 0.14);
+  --red-100: rgba(239, 68, 68, 0.22);
+  --red-600: #ef4444;
+  --red-700: #f87171;
+
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-primary-soft: rgba(20, 184, 166, 0.14);
+  --accent-primary-border: rgba(45, 212, 191, 0.3);
+  --accent-secondary: #38bdf8;
+  --accent-secondary-soft: rgba(56, 189, 248, 0.14);
+  --accent-success: #4ade80;
+  --accent-success-soft: rgba(34, 197, 94, 0.14);
+  --focus-ring: rgba(20, 184, 166, 0.28);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.26);
+  --shadow-md: 0 10px 24px -6px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+}
