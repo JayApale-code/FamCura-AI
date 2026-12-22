@@ -545,6 +545,26 @@
       testPush: function () {
         return request("/medication-reminders/push-subscriptions/test", { method: "POST" });
       }
+    },
+
+    summary: {
+      getContext: function (scope) {
+        const suffix = scope ? "?familyMemberScope=" + encodeURIComponent(scope) : "";
+        return request("/ai-summary/context" + suffix, { method: "GET" });
+      },
+      generate: function (data) {
+        return request("/ai-summary/generate", { method: "POST", body: data });
+      },
+      history: function (scope) {
+        const suffix = scope ? "?familyMemberScope=" + encodeURIComponent(scope) : "";
+        return request("/ai-summary/history" + suffix, { method: "GET" });
+      },
+      getById: function (id) {
+        return request("/ai-summary/" + encodeURIComponent(id), { method: "GET" });
+      },
+      ask: function (data) {
+        return request("/ai-summary/ask", { method: "POST", body: data });
+      }
     }
   };
 })(window);

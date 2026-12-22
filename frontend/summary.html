@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Summary — FamCura AI</title>
+  <meta name="description" content="Contextual, source-traceable family health summaries and smart Q&A inside FamCura AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/summary.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true">
+            <img src="assets/famcura-logo.svg" alt="" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Dashboard</span></a></li>
+            <li><a href="family.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Family Members</span></a></li>
+            <li><a href="vault.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg><span>Medical Vault</span></a></li>
+            <li><a href="medications.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Medications</span></a></li>
+            <li><a href="metrics.html" class="nav-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Health Metrics</span><span class="nav-pill-soon">Soon</span></a></li>
+            <li><a href="appointments.html" class="nav-link is-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Appointments</span><span class="nav-pill-soon">Soon</span></a></li>
+            <li><a href="summary.html" class="nav-link active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>AI Summary</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li><a href="settings.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg><span>Settings</span></a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">FC</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb"><span>FamCura</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">AI Summary</span></div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-primary btn-sm" id="topGenerateBtn">Generate New Summary</button>
+        </div>
+      </header>
+
+      <main class="page-content animate-page">
+        <section class="page-header" style="margin-bottom:14px;">
+          <div>
+            <h1 class="page-title">Contextual AI Health Summary</h1>
+            <p class="page-subtitle">Connects your family's documents, unit-safe lab trends, medications, adherence, and profile notes — with full source traceability.</p>
+          </div>
+        </section>
+
+        <div class="sum-controls">
+          <select id="sumScopeSelect" class="form-control" aria-label="Select family member scope"></select>
+          <select id="sumTypeSelect" class="form-control" aria-label="Select summary type">
+            <option value="COMPREHENSIVE">Comprehensive Health Summary</option>
+            <option value="RECENT_CHANGES">What Changed Recently</option>
+            <option value="DOCTOR_VISIT_PREP">Doctor Visit Preparation</option>
+            <option value="MEDICATION_REVIEW">Medication &amp; Adherence Review</option>
+            <option value="LAB_TRENDS">Compatible Lab Trends</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="generateSummaryBtn">Generate Validated Summary</button>
+        </div>
+
+        <section id="freshnessBanner" class="sum-freshness-banner hidden"></section>
+
+        <section class="sum-context-grid" aria-label="Available health context">
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxDocs">—</div><div class="sum-context-lbl">Stored Documents</div></div>
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxVerified">—</div><div class="sum-context-lbl">Verified Reports</div></div>
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxActiveMeds">—</div><div class="sum-context-lbl">Active Medications</div></div>
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxHistMeds">—</div><div class="sum-context-lbl">Historical Meds</div></div>
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxAdherence">—</div><div class="sum-context-lbl">30-Day Adherence</div></div>
+          <div class="card sum-context-card"><div class="sum-context-val" id="ctxAllergy">—</div><div class="sum-context-lbl">Allergy Info</div></div>
+        </section>
+
+        <div class="sum-layout">
+          <!-- Left: Generated Summary View -->
+          <section class="card" style="padding:20px;" id="summaryViewerCard">
+            <div class="sum-disclaimer">
+              <strong>Medical Responsibility Notice:</strong> Summaries organize recorded FamCura facts for educational review and doctor visit preparation. AI never diagnoses diseases, prescribes medicines, or recommends changing/stopping treatment.
+            </div>
+            <div id="summaryContentArea">
+              <p class="page-subtitle">Click <strong>Generate Validated Summary</strong> to synthesize your available records, or pick a saved summary from the history panel.</p>
+            </div>
+          </section>
+
+          <!-- Right: Smart Q&A + Historical Snapshots -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <section class="card" style="padding:20px;">
+              <h2 class="dash-panel-title" style="margin:0 0 6px;">Ask Your Health Records</h2>
+              <p class="page-subtitle" style="margin:0 0 8px;">Answers retrieve actual source records first and clearly state when information is missing.</p>
+              <div class="sum-qa-chips">
+                <button type="button" class="sum-qa-chip" data-ask="What has changed in my health records recently?">What changed recently?</button>
+                <button type="button" class="sum-qa-chip" data-ask="Which medications are currently recorded?">Active medications</button>
+                <button type="button" class="sum-qa-chip" data-ask="Compare my last two blood reports">Compare blood reports</button>
+                <button type="button" class="sum-qa-chip" data-ask="Do I have any allergies recorded?">Allergy check</button>
+                <button type="button" class="sum-qa-chip" data-ask="Which medical information is missing from my profile?">Missing info</button>
+                <button type="button" class="sum-qa-chip" data-ask="What should I discuss with my doctor?">Doctor questions</button>
+              </div>
+              <form id="askRecordsForm">
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="askInput" class="form-control" required maxlength="500" placeholder="Ask a question about your records..." />
+                  <button type="submit" class="btn btn-primary btn-sm" id="askSubmitBtn">Ask</button>
+                </div>
+              </form>
+              <div id="askAnswerArea" style="margin-top:12px;"></div>
+            </section>
+
+            <section class="card" style="padding:20px;">
+              <h2 class="dash-panel-title" style="margin:0 0 10px;">Saved Summary History</h2>
+              <p class="page-subtitle" style="margin:0 0 10px;">Historical snapshots are preserved and flagged when newer records arrive.</p>
+              <div id="summaryHistoryList"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reminders-global.js"></script>
+  <script src="js/summary.js"></script>
+</body>
+</html>
