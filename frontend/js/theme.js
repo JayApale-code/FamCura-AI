@@ -85,6 +85,19 @@
         mediaQuery.addListener(handleSystemChange);
       }
     }
+    window.addEventListener("storage", function (event) {
+      if (event.key !== STORAGE_KEY) return;
+      const incoming = event.newValue && VALID_THEMES.has(event.newValue) ? event.newValue : "SYSTEM";
+      if (incoming !== currentPreference) {
+        currentPreference = incoming;
+        applyResolved(resolveTheme(incoming), true);
+        window.dispatchEvent(
+          new CustomEvent("famcura:themechange", {
+            detail: { preference: incoming, resolved: resolveTheme(incoming) }
+          })
+        );
+      }
+    });
   }
 
   init();
