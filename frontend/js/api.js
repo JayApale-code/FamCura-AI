@@ -171,7 +171,9 @@
       });
     } catch (_) {
       throw new ApiError(
-        "Unable to reach the FamCura server. Please make sure the backend is running on port 8080.",
+        isLocalHost()
+          ? "Unable to reach the FamCura server. Please make sure the backend is running on port 8080."
+          : "The FamCura server is waking up or temporarily unreachable. Please wait 30–60 seconds and try again.",
         0
       );
     }
@@ -202,6 +204,12 @@
   window.FamCuraAPI = {
     ApiError: ApiError,
     getApiBase: getApiBase,
+    warmup: function () {
+      if (isLocalHost()) return;
+      try {
+        fetch(getApiBase() + "/health", { method: "GET", mode: "cors", cache: "no-store" }).catch(function () {});
+      } catch (_) {}
+    },
     isAuthenticated: isAuthenticated,
     getCachedUser: getCachedUser,
     setCachedUser: setCachedUser,

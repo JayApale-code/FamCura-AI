@@ -126,6 +126,9 @@
   }
 
   function init() {
+    if (API && typeof API.warmup === "function") {
+      API.warmup();
+    }
     bindLoginForm();
     bindRegisterForm();
   }
