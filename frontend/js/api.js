@@ -269,6 +269,9 @@
       },
       updatePreferences: function (data) {
         return request("/settings/preferences", { method: "PUT", body: data });
+      },
+      changePassword: function (data) {
+        return request("/settings/password", { method: "PUT", body: data });
       }
     }
   };

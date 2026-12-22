@@ -1,6 +1,7 @@
 package com.famcura.controller;
 
 import com.famcura.common.ApiResponse;
+import com.famcura.dto.settings.ChangePasswordRequest;
 import com.famcura.dto.settings.UpdatePreferencesRequest;
 import com.famcura.dto.settings.UpdateProfileRequest;
 import com.famcura.dto.settings.UserSettingsResponse;
@@ -51,5 +52,16 @@ public class UserSettingsController {
             @Valid @RequestBody UpdatePreferencesRequest request) {
         UserSettingsResponse settings = userSettingsService.updatePreferences(currentUser.getId(), request);
         return ResponseEntity.ok(ApiResponse.ok("Preferences updated successfully", settings));
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal CustomUserDetails currentUser,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        userSettingsService.changePassword(currentUser.getId(), request);
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Password changed successfully. Please sign in again with your new password.",
+                null
+        ));
     }
 }

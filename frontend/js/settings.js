@@ -50,6 +50,20 @@
     els.themeStatus = document.getElementById("themeSaveStatus");
     els.privacyStatus = document.getElementById("privacySaveStatus");
 
+    els.passwordForm = document.getElementById("changePasswordForm");
+    els.currentPassword = document.getElementById("currentPasswordInput");
+    els.newPassword = document.getElementById("newPasswordInput");
+    els.confirmPassword = document.getElementById("confirmPasswordInput");
+    els.changePasswordBtn = document.getElementById("changePasswordBtn");
+    els.passwordSaveStatus = document.getElementById("passwordSaveStatus");
+    els.pwRules = {
+      length: document.getElementById("pwRuleLength"),
+      upper: document.getElementById("pwRuleUpper"),
+      lower: document.getElementById("pwRuleLower"),
+      digit: document.getElementById("pwRuleDigit")
+    };
+    els.passwordToggles = Array.from(document.querySelectorAll("[data-toggle-password]"));
+
     els.switches = {
       emailNotificationsEnabled: document.getElementById("prefEmailNotifications"),
       medicationRemindersEnabled: document.getElementById("prefMedicationReminders"),
@@ -341,10 +355,101 @@
       });
   }
 
+  function updatePasswordRules() {
+    const val = (els.newPassword && els.newPassword.value) || "";
+    if (els.pwRules.length) els.pwRules.length.classList.toggle("is-met", val.length >= 8 && val.length <= 100);
+    if (els.pwRules.upper) els.pwRules.upper.classList.toggle("is-met", /[A-Z]/.test(val));
+    if (els.pwRules.lower) els.pwRules.lower.classList.toggle("is-met", /[a-z]/.test(val));
+    if (els.pwRules.digit) els.pwRules.digit.classList.toggle("is-met", /\d/.test(val));
+  }
+
+  async function handleChangePasswordSubmit(event) {
+    event.preventDefault();
+    UI.clearFieldErrors(els.passwordForm);
+
+    const currentPassword = (els.currentPassword && els.currentPassword.value) || "";
+    const newPassword = (els.newPassword && els.newPassword.value) || "";
+    const confirmPassword = (els.confirmPassword && els.confirmPassword.value) || "";
+
+    const errors = {};
+    if (!currentPassword) {
+      errors.currentPassword = "Current password is required.";
+    }
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,100}$/.test(newPassword)) {
+      errors.newPassword = "Use 8–100 characters with uppercase, lowercase, and a number.";
+    } else if (newPassword === currentPassword) {
+      errors.newPassword = "New password must be different from your current password.";
+    }
+    if (!confirmPassword || confirmPassword !== newPassword) {
+      errors.confirmPassword = "Passwords do not match.";
+    }
+    if (Object.keys(errors).length > 0) {
+      UI.applyFieldErrors(els.passwordForm, errors);
+      return;
+    }
+
+    UI.setButtonLoading(els.changePasswordBtn, true, "Updating...");
+    setStatus(els.passwordSaveStatus, "saving", "Updating password...");
+
+    try {
+      await API.settings.changePassword({
+        currentPassword: currentPassword,
+        newPassword: newPassword
+      });
+      els.passwordForm.reset();
+      updatePasswordRules();
+      setStatus(els.passwordSaveStatus, "saved", "Password updated");
+      UI.toast({
+        type: "success",
+        title: "Password updated",
+        message: "All devices have been signed out. Please sign in with your new password."
+      });
+      API.clearSession();
+      window.setTimeout(function () {
+        window.location.href = "login.html";
+      }, 900);
+    } catch (err) {
+      if (err && err.errors) {
+        UI.applyFieldErrors(els.passwordForm, err.errors);
+      } else if (err && err.status === 400 && /current password/i.test(err.message || "")) {
+        UI.applyFieldErrors(els.passwordForm, { currentPassword: err.message });
+      }
+      setStatus(els.passwordSaveStatus, "error", "Could not update password");
+      UI.toast({
+        type: "error",
+        title: "Password change failed",
+        message: (err && err.message) || "Please check your current password and try again."
+      });
+      UI.setButtonLoading(els.changePasswordBtn, false);
+    }
+  }
+
   function bindEvents() {
     if (els.profileForm) {
       els.profileForm.addEventListener("submit", handleProfileSubmit);
     }
+
+    if (els.newPassword) {
+      els.newPassword.addEventListener("input", updatePasswordRules);
+    }
+
+    if (els.passwordForm) {
+      els.passwordForm.addEventListener("submit", handleChangePasswordSubmit);
+    }
+
+    els.passwordToggles.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        const showing = input.type === "text";
+        input.type = showing ? "password" : "text";
+        btn.setAttribute("aria-pressed", showing ? "false" : "true");
+        btn.setAttribute("aria-label", (showing ? "Show" : "Hide") + " password");
+        btn.innerHTML = showing
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="m1 1 22 22"/></svg>';
+      });
+    });
 
     if (els.profileUploadPhotoBtn && els.profilePhotoFileInput) {
       els.profileUploadPhotoBtn.addEventListener("click", function () {

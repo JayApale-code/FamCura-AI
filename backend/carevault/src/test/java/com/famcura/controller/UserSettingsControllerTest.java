@@ -3,12 +3,14 @@ package com.famcura.controller;
 import com.famcura.config.AppProperties;
 import com.famcura.config.SecurityConfig;
 import com.famcura.dto.auth.UserSummaryDto;
+import com.famcura.dto.settings.ChangePasswordRequest;
 import com.famcura.dto.settings.UpdatePreferencesRequest;
 import com.famcura.dto.settings.UpdateProfileRequest;
 import com.famcura.dto.settings.UserSettingsResponse;
 import com.famcura.entity.Role;
 import com.famcura.entity.ThemePreference;
 import com.famcura.entity.User;
+import com.famcura.exception.BadRequestException;
 import com.famcura.security.CustomUserDetails;
 import com.famcura.security.CustomUserDetailsService;
 import com.famcura.security.JwtAuthenticationFilter;
@@ -29,6 +31,7 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -450,5 +453,77 @@ class UserSettingsControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.profileImageUrl").exists());
+    }
+
+    @Test
+    void changePasswordUpdatesPasswordForAuthenticatedUser() throws Exception {
+        mockAuthenticatedUser();
+
+        mockMvc.perform(put("/api/v1/settings/password")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "OldPassword1",
+                                  "newPassword": "NewStrongPassword2"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+
+        ArgumentCaptor<ChangePasswordRequest> captor = ArgumentCaptor.forClass(ChangePasswordRequest.class);
+        verify(userSettingsService).changePassword(eq(AUTH_USER_ID), captor.capture());
+        assertThat(captor.getValue().currentPassword()).isEqualTo("OldPassword1");
+        assertThat(captor.getValue().newPassword()).isEqualTo("NewStrongPassword2");
+    }
+
+    @Test
+    void changePasswordRejectsWeakPasswordAndUnauthenticatedAccess() throws Exception {
+        mockMvc.perform(put("/api/v1/settings/password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "OldPassword1",
+                                  "newPassword": "NewStrongPassword2"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.success").value(false));
+
+        mockAuthenticatedUser();
+        mockMvc.perform(put("/api/v1/settings/password")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "",
+                                  "newPassword": "weak"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.currentPassword").exists())
+                .andExpect(jsonPath("$.errors.newPassword").exists());
+
+        verifyNoInteractions(userSettingsService);
+    }
+
+    @Test
+    void changePasswordReturnsBadRequestWhenCurrentPasswordIsIncorrect() throws Exception {
+        mockAuthenticatedUser();
+        doThrow(new BadRequestException("Current password is incorrect"))
+                .when(userSettingsService).changePassword(eq(AUTH_USER_ID), any(ChangePasswordRequest.class));
+
+        mockMvc.perform(put("/api/v1/settings/password")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "currentPassword": "WrongPassword1",
+                                  "newPassword": "NewStrongPassword2"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Current password is incorrect"));
     }
 }
