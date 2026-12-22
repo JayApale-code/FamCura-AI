@@ -1,0 +1,355 @@
+/* FamCura AI — About Project Page Styles */
+
+.about-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Hero Banner */
+.about-hero {
+  position: relative;
+  padding: 36px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  overflow: hidden;
+  border-top: 4px solid var(--accent-primary);
+}
+
+.about-hero-copy {
+  max-width: 680px;
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--teal-50);
+  color: var(--teal-700);
+  border: 1px solid var(--accent-primary-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.about-hero-title {
+  font-size: 2rem;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+}
+
+.about-hero-tagline {
+  margin-top: 8px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.about-hero-desc {
+  margin-top: 12px;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.about-hero-emblem {
+  width: 118px;
+  height: 118px;
+  border-radius: 28px;
+  background-color: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.about-hero-emblem img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Section Heading */
+.about-section-head {
+  margin-bottom: 16px;
+}
+
+.about-section-head h2 {
+  font-size: 1.28rem;
+}
+
+.about-section-head p {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Story Two-Column Comparison */
+.about-story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-story-card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-story-card.is-challenge {
+  border-left: 4px solid var(--amber-700);
+}
+
+.about-story-card.is-purpose {
+  border-left: 4px solid var(--accent-primary);
+}
+
+.about-story-card h3 {
+  font-size: 1.05rem;
+}
+
+.about-story-card p {
+  font-size: 0.91rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* Four Pillars Grid */
+.about-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.about-pillar-card {
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-pillar-card h3 {
+  font-size: 0.98rem;
+  margin-top: 4px;
+}
+
+.about-pillar-card p {
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: var(--text-secondary);
+}
+
+/* Audience & Care Values Strip */
+.about-audience-card {
+  padding: 26px 28px;
+}
+
+.about-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 26px;
+  margin-top: 16px;
+}
+
+.about-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.about-check-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background-color: var(--green-50);
+  color: var(--green-700);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.about-check-dot svg {
+  width: 14px;
+  height: 14px;
+}
+
+.about-check-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.about-check-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.5;
+}
+
+/* Editorial Developer Card (designed for transparent portrait cutout) */
+.developer-card {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--accent-primary-border);
+}
+
+.developer-portrait-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 330px;
+  padding: 22px 18px 0;
+  background: linear-gradient(160deg, var(--teal-50) 0%, var(--blue-50) 58%, var(--green-50) 100%);
+  border-right: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.developer-portrait-arch {
+  position: absolute;
+  bottom: -24px;
+  width: 228px;
+  height: 286px;
+  border-radius: 999px 999px 0 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  opacity: 0.72;
+}
+
+[data-theme="dark"] .developer-portrait-stage {
+  background: linear-gradient(160deg, rgba(13, 148, 136, 0.22) 0%, rgba(3, 105, 161, 0.24) 60%, rgba(22, 163, 74, 0.16) 100%);
+}
+
+[data-theme="dark"] .developer-portrait-arch {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.developer-portrait-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 256px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.18));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.developer-card:hover .developer-portrait-img {
+  transform: translateY(-4px) scale(1.015);
+}
+
+.developer-info {
+  padding: 32px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.developer-name {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.developer-role {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin-top: 3px;
+}
+
+.developer-bio {
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  max-width: 620px;
+}
+
+.developer-quote {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-alt);
+  border-left: 3px solid var(--accent-primary);
+  font-size: 0.89rem;
+  font-style: italic;
+  color: var(--text-primary);
+  line-height: 1.55;
+  max-width: 600px;
+}
+
+.developer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .about-pillars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .developer-card {
+    grid-template-columns: 1fr;
+  }
+
+  .developer-portrait-stage {
+    min-height: 290px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .developer-info {
+    padding: 26px 22px;
+  }
+
+  .about-story-grid,
+  .about-audience-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .about-hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 26px 20px;
+  }
+
+  .about-hero-title {
+    font-size: 1.6rem;
+  }
+
+  .about-hero-emblem {
+    width: 86px;
+    height: 86px;
+    border-radius: 22px;
+    padding: 12px;
+  }
+
+  .about-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+}
