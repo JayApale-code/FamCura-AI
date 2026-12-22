@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medications — FamCura AI</title>
+  <meta name="description" content="Manage family medications, recurring reminders, inventory, adherence, and safety checks inside FamCura AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/medications.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true">
+            <img src="assets/famcura-logo.svg" alt="" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li>
+              <a href="dashboard.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="family.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Family Members</span>
+              </a>
+            </li>
+            <li>
+              <a href="vault.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                <span>Medical Vault</span>
+              </a>
+            </li>
+            <li>
+              <a href="medications.html" class="nav-link active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                <span>Medications</span>
+              </a>
+            </li>
+            <li>
+              <a href="metrics.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Health Metrics</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="appointments.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                <span>Appointments</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="summary.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>AI Summary</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li>
+              <a href="settings.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">FC</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span>FamCura</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Medications</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" id="openRemindersQuickBtn">Reminders</button>
+          <button type="button" class="btn btn-primary btn-sm" id="openAddMedBtn">+ Add Medication</button>
+        </div>
+      </header>
+
+      <main class="page-content animate-page">
+        <section id="activeReminderStack" class="med-alert-stack hidden" aria-live="polite"></section>
+
+        <section class="page-header" style="margin-bottom:14px;">
+          <div>
+            <h1 class="page-title">Medications &amp; Reminders</h1>
+            <p class="page-subtitle">Track prescriptions, recurring schedules, dose confirmations, inventory, and safety notes across your family.</p>
+          </div>
+        </section>
+
+        <section class="med-kpi-grid" aria-label="Medication overview">
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg></div>
+            <div><div class="kpi-value" id="kpiActive">—</div><div class="kpi-label">Active Medicines</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <div><div class="kpi-value" id="kpiDue">—</div><div class="kpi-label">Due Today</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div>
+            <div><div class="kpi-value" id="kpiTaken">—</div><div class="kpi-label">Taken Today</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+            <div><div class="kpi-value" id="kpiUpcoming">—</div><div class="kpi-label">Upcoming Doses</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg></div>
+            <div><div class="kpi-value" id="kpiMissed">—</div><div class="kpi-label">Missed Today</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg></div>
+            <div><div class="kpi-value" id="kpiLowStock">—</div><div class="kpi-label">Running Low</div></div>
+          </div>
+          <div class="card med-kpi-card">
+            <div class="kpi-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></div>
+            <div><div class="kpi-value" id="kpiExpiring">—</div><div class="kpi-label">Expiring / Expired</div></div>
+          </div>
+        </section>
+
+        <section class="med-member-strip" id="medMemberStrip" aria-label="Filter by family member"></section>
+
+        <div class="med-tabs" role="tablist" aria-label="Medications sections">
+          <button type="button" class="med-tab-btn active" data-tab="today">Today's Schedule</button>
+          <button type="button" class="med-tab-btn" data-tab="list">All Medications</button>
+          <button type="button" class="med-tab-btn" data-tab="calendar">Calendar</button>
+          <button type="button" class="med-tab-btn" data-tab="history">History &amp; Adherence</button>
+          <button type="button" class="med-tab-btn" data-tab="inventory">Inventory &amp; Refills</button>
+          <button type="button" class="med-tab-btn" data-tab="reminders">Reminders &amp; Push</button>
+          <button type="button" class="med-tab-btn" data-tab="safety">Safety Center</button>
+          <button type="button" class="med-tab-btn" data-tab="assistant">AI Assistant</button>
+        </div>
+
+        <section id="panel-today" class="med-panel">
+          <div class="med-toolbar">
+            <input type="date" id="scheduleDateInput" class="form-control" />
+            <button type="button" class="btn btn-secondary btn-sm" id="scheduleTodayBtn">Today</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshScheduleBtn">Refresh</button>
+          </div>
+          <div id="todayScheduleContainer"></div>
+        </section>
+
+        <section id="panel-list" class="med-panel hidden">
+          <div class="med-toolbar">
+            <input type="search" id="medSearchInput" class="form-control med-search" placeholder="Search medicine, generic, brand, patient, or doctor..." />
+            <select id="medStatusFilter" class="form-control">
+              <option value="">All Statuses</option>
+              <option value="ACTIVE" selected>Active</option>
+              <option value="PAUSED">Paused</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="ARCHIVED">Archived</option>
+            </select>
+            <select id="medSpecialFilter" class="form-control">
+              <option value="">All Flags</option>
+              <option value="DUE_TODAY">Due Today</option>
+              <option value="LOW_STOCK">Low Stock</option>
+              <option value="EXPIRING_SOON">Expiring Soon</option>
+              <option value="EXPIRED">Expired</option>
+            </select>
+            <select id="medSortSelect" class="form-control">
+              <option value="name">Sort: Name</option>
+              <option value="start_date">Sort: Start Date</option>
+              <option value="expiry">Sort: Expiry Date</option>
+              <option value="next_dose">Sort: Next Dose</option>
+            </select>
+          </div>
+          <div id="medicationsGrid" class="med-grid"></div>
+          <div id="medPagination" class="flex-between" style="margin-top:14px;"></div>
+        </section>
+
+        <section id="panel-calendar" class="med-panel hidden">
+          <div class="card" style="padding:18px;">
+            <div class="cal-header">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="calPrevBtn">&larr;</button>
+                <strong id="calRangeLabel" style="font-size:0.96rem;"></strong>
+                <button type="button" class="btn btn-secondary btn-sm" id="calNextBtn">&rarr;</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-cal-view="day">Day</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cal-view="week">Week</button>
+                <button type="button" class="btn btn-primary btn-sm" data-cal-view="month">Month</button>
+              </div>
+            </div>
+            <div id="calGridContainer"></div>
+            <div id="calSelectedDayDoses" style="margin-top:18px;"></div>
+          </div>
+        </section>
+
+        <section id="panel-history" class="med-panel hidden">
+          <div class="card" style="padding:18px;margin-bottom:14px;">
+            <h2 class="dash-panel-title" style="margin:0 0 8px;">30-Day Adherence Overview</h2>
+            <p id="adherenceFormulaText" class="page-subtitle" style="margin:0 0 12px;"></p>
+            <div id="adherenceOverviewBody"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <div class="med-toolbar">
+              <select id="histStatusFilter" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="TAKEN">Taken</option>
+                <option value="SKIPPED">Skipped</option>
+                <option value="MISSED">Missed</option>
+                <option value="SNOOZED">Snoozed</option>
+                <option value="DUE">Due</option>
+                <option value="UPCOMING">Upcoming</option>
+              </select>
+              <input type="date" id="histFromInput" class="form-control" />
+              <input type="date" id="histToInput" class="form-control" />
+              <button type="button" class="btn btn-secondary btn-sm" id="histApplyBtn">Apply Filter</button>
+            </div>
+            <div class="med-table-wrap" id="doseHistoryContainer"></div>
+          </div>
+        </section>
+
+        <section id="panel-inventory" class="med-panel hidden">
+          <div class="card" style="padding:18px;margin-bottom:14px;">
+            <h2 class="dash-panel-title" style="margin:0 0 12px;">Current Medicine Stock</h2>
+            <div class="med-table-wrap" id="inventoryTableContainer"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h2 class="dash-panel-title" style="margin:0 0 12px;">Refill &amp; Consumption Audit Log</h2>
+            <div class="med-table-wrap" id="refillLogContainer"></div>
+          </div>
+        </section>
+
+        <section id="panel-reminders" class="med-panel hidden">
+          <div class="card" style="padding:20px;margin-bottom:14px;">
+            <h2 class="dash-panel-title" style="margin:0 0 10px;">Notification Channels &amp; Sound Settings</h2>
+            <div id="webPushNoticeBox" class="med-info-box"></div>
+            <form id="reminderPrefsForm" class="form-grid">
+              <div>
+                <label class="form-label" for="prefTimezone">Timezone (IANA)</label>
+                <input type="text" id="prefTimezone" class="form-control" placeholder="e.g. Asia/Kolkata" required />
+              </div>
+              <div>
+                <label class="form-label" for="prefSoundTone">Alert Sound Tone</label>
+                <select id="prefSoundTone" class="form-control">
+                  <option value="SOFT_CHIME">Soft Chime</option>
+                  <option value="GENTLE_BELL">Gentle Bell</option>
+                  <option value="PULSE">Two-Tone Pulse</option>
+                  <option value="NONE">Silent</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="prefLeadMins">Upcoming Lead (minutes)</label>
+                <input type="number" id="prefLeadMins" class="form-control" min="0" max="120" value="15" />
+              </div>
+              <div>
+                <label class="form-label" for="prefGraceMins">Missed Grace Period (minutes)</label>
+                <input type="number" id="prefGraceMins" class="form-control" min="5" max="720" value="60" />
+              </div>
+              <div>
+                <label class="form-label" for="prefSnoozeMins">Default Snooze (minutes)</label>
+                <input type="number" id="prefSnoozeMins" class="form-control" min="5" max="240" value="15" />
+              </div>
+              <div style="display:flex;gap:8px;">
+                <div style="flex:1;">
+                  <label class="form-label" for="prefQuietStart">Quiet Start</label>
+                  <input type="time" id="prefQuietStart" class="form-control" />
+                </div>
+                <div style="flex:1;">
+                  <label class="form-label" for="prefQuietEnd">Quiet End</label>
+                  <input type="time" id="prefQuietEnd" class="form-control" />
+                </div>
+              </div>
+              <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:18px;padding:6px 0;">
+                <label><input type="checkbox" id="prefInApp" checked /> In-App Banners</label>
+                <label><input type="checkbox" id="prefBrowser" checked /> Browser Notifications</label>
+                <label><input type="checkbox" id="prefWebPush" /> Background Web Push (requires VAPID)</label>
+                <label><input type="checkbox" id="prefSound" checked /> Play Alert Sound</label>
+              </div>
+              <div style="grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="submit" class="btn btn-primary btn-sm">Save Preferences</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="testChimeBtn">Test Sound Chime</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="enableBrowserNotifBtn">Enable Browser Notifications</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="subscribePushBtn">Register This Device for Web Push</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="testPushBtn">Send Test Push</button>
+              </div>
+            </form>
+            <div id="pushSubscriptionsList" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="card" style="padding:18px;">
+            <h2 class="dash-panel-title" style="margin:0 0 12px;">Persistent Reminder History</h2>
+            <div class="med-table-wrap" id="reminderHistoryContainer"></div>
+          </div>
+        </section>
+
+        <section id="panel-safety" class="med-panel hidden">
+          <div id="safetyCenterContainer"></div>
+        </section>
+
+        <section id="panel-assistant" class="med-panel hidden">
+          <div class="card" style="padding:20px;">
+            <h2 class="dash-panel-title" style="margin:0 0 8px;">AI Medication Assistant</h2>
+            <div class="med-disclaimer">
+              <strong>Important Safety Notice:</strong> AI explanations are for educational organization only. AI must never prescribe medicines, change dosages, recommend stopping treatment, or claim two medicines are safe/unsafe together. Always verify with your doctor or pharmacist.
+            </div>
+            <form id="aiAssistForm">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="form-label" for="aiMedSelect">Select Medication (Optional)</label>
+                  <select id="aiMedSelect" class="form-control"><option value="">General question</option></select>
+                </div>
+                <div>
+                  <label class="form-label" for="aiQuestionInput">Your Question</label>
+                  <input type="text" id="aiQuestionInput" class="form-control" placeholder="e.g. Explain what 'after food' or this label term means" />
+                </div>
+              </div>
+              <label class="form-label" for="aiRxText">Prescription Text / Label Notes (Optional)</label>
+              <textarea id="aiRxText" class="form-control" rows="3" placeholder="Paste wording from your prescription label to clarify terminology or spot missing info..." style="margin-bottom:12px;"></textarea>
+              <button type="submit" class="btn btn-primary btn-sm" id="aiAssistSubmitBtn">Explain With AI</button>
+            </form>
+            <div id="aiAssistOutput" style="margin-top:16px;"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Medication Modal -->
+  <div class="modal-backdrop" id="medicationModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="medModalTitle">Add Medication</h2>
+          <p class="modal-subtitle">Enter exact details from your prescription. FamCura never guesses or suggests dosages.</p>
+        </div>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="medicationForm">
+        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+          <input type="hidden" id="medEditId" />
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="medName">Medicine Name *</label>
+              <input type="text" id="medName" class="form-control" required maxlength="160" placeholder="e.g. Metformin" />
+            </div>
+            <div>
+              <label class="form-label" for="medPatient">Patient *</label>
+              <select id="medPatient" class="form-control"></select>
+            </div>
+            <div>
+              <label class="form-label" for="medGeneric">Generic Name</label>
+              <input type="text" id="medGeneric" class="form-control" maxlength="160" />
+            </div>
+            <div>
+              <label class="form-label" for="medBrand">Brand Name</label>
+              <input type="text" id="medBrand" class="form-control" maxlength="160" />
+            </div>
+            <div>
+              <label class="form-label" for="medCategory">Category</label>
+              <input type="text" id="medCategory" class="form-control" maxlength="100" placeholder="e.g. Diabetes, Vitamin, BP" />
+            </div>
+            <div>
+              <label class="form-label" for="medForm">Medicine Form *</label>
+              <select id="medForm" class="form-control" required>
+                <option value="TABLET">Tablet</option>
+                <option value="CAPSULE">Capsule</option>
+                <option value="SYRUP">Syrup</option>
+                <option value="INJECTION">Injection</option>
+                <option value="DROPS">Drops</option>
+                <option value="CREAM">Cream</option>
+                <option value="INHALER">Inhaler</option>
+                <option value="POWDER">Powder</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="medDosage">Dosage (from prescription)</label>
+              <input type="text" id="medDosage" class="form-control" maxlength="100" placeholder="e.g. 1 tablet / 5 ml" />
+            </div>
+            <div>
+              <label class="form-label" for="medStrength">Strength</label>
+              <input type="text" id="medStrength" class="form-control" maxlength="80" placeholder="e.g. 500 mg" />
+            </div>
+          </div>
+
+          <div class="med-form-section">
+            <h3 class="med-form-section-title">Prescription Details</h3>
+            <div class="form-grid">
+              <div><label class="form-label" for="medDoctor">Prescribed By</label><input type="text" id="medDoctor" class="form-control" maxlength="150" /></div>
+              <div><label class="form-label" for="medFacility">Hospital / Clinic</label><input type="text" id="medFacility" class="form-control" maxlength="180" /></div>
+              <div><label class="form-label" for="medRxDate">Prescription Date</label><input type="date" id="medRxDate" class="form-control" /></div>
+              <div><label class="form-label" for="medRxRef">Prescription Reference</label><input type="text" id="medRxRef" class="form-control" maxlength="120" /></div>
+              <div style="grid-column:1 / -1;">
+                <label class="form-label" for="medRxDoc">Attach Prescription from Medical Vault</label>
+                <select id="medRxDoc" class="form-control"><option value="">None linked</option></select>
+              </div>
+              <div style="grid-column:1 / -1;"><label class="form-label" for="medRxNotes">Prescription Notes</label><textarea id="medRxNotes" class="form-control" rows="2"></textarea></div>
+            </div>
+          </div>
+
+          <div class="med-form-section">
+            <h3 class="med-form-section-title">Dosage Schedule &amp; Duration</h3>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div>
+                <label class="form-label" for="medFrequency">Frequency *</label>
+                <select id="medFrequency" class="form-control">
+                  <option value="ONCE_DAILY">Once Daily</option>
+                  <option value="TWICE_DAILY">Twice Daily</option>
+                  <option value="THREE_TIMES_DAILY">Three Times Daily</option>
+                  <option value="FOUR_TIMES_DAILY">Four Times Daily</option>
+                  <option value="CUSTOM">Custom Schedule</option>
+                  <option value="SPECIFIC_DAYS">Specific Days of the Week</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="medMeal">Meal Instruction *</label>
+                <select id="medMeal" class="form-control">
+                  <option value="AFTER_FOOD">After Food</option>
+                  <option value="BEFORE_FOOD">Before Food</option>
+                  <option value="WITH_FOOD">With Food</option>
+                  <option value="EMPTY_STOMACH">Empty Stomach</option>
+                  <option value="NO_SPECIFIC">No Specific Instruction</option>
+                </select>
+              </div>
+              <div><label class="form-label" for="medStartDate">Start Date *</label><input type="date" id="medStartDate" class="form-control" required /></div>
+              <div><label class="form-label" for="medEndDate">End Date</label><input type="date" id="medEndDate" class="form-control" /></div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                <label><input type="checkbox" id="medOngoing" /> Ongoing medication</label>
+              </div>
+              <div><label class="form-label" for="medTimezone">Timezone (IANA)</label><input type="text" id="medTimezone" class="form-control" /></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="form-label" style="margin:0;">Administration Times * <small style="font-weight:400;color:var(--text-muted);">(Days: blank = every day, or 1=Mon..7=Sun e.g. 1,3,5)</small></span>
+              <button type="button" class="btn btn-secondary btn-sm" id="addSlotBtn">+ Add Time</button>
+            </div>
+            <div id="scheduleSlotsContainer"></div>
+          </div>
+
+          <div class="med-form-section">
+            <h3 class="med-form-section-title">Inventory &amp; Stock Tracking (Optional)</h3>
+            <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <input type="checkbox" id="invEnabled" /> Enable stock tracking &amp; low-stock alerts
+            </label>
+            <div class="form-grid">
+              <div><label class="form-label" for="invInitial">Initial / Current Qty</label><input type="number" step="0.01" min="0" id="invInitial" class="form-control" /></div>
+              <div><label class="form-label" for="medUnitsPerDose">Qty Consumed Per Taken Dose</label><input type="number" step="0.01" min="0.01" id="medUnitsPerDose" class="form-control" placeholder="e.g. 1 (never assumed)" /></div>
+              <div>
+                <label class="form-label" for="invUnit">Unit</label>
+                <select id="invUnit" class="form-control">
+                  <option value="TABLETS">Tablets</option>
+                  <option value="CAPSULES">Capsules</option>
+                  <option value="BOTTLES">Bottles</option>
+                  <option value="PACKS">Packs</option>
+                  <option value="MILLILITRES">Millilitres</option>
+                  <option value="UNITS">Units</option>
+                  <option value="INHALATIONS">Inhalations</option>
+                  <option value="DROPS">Drops</option>
+                  <option value="SACHETS">Sachets</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div><label class="form-label" for="invThreshold">Low Stock Threshold</label><input type="number" step="0.01" min="0" id="invThreshold" class="form-control" /></div>
+              <div><label class="form-label" for="invPurchase">Purchase Date</label><input type="date" id="invPurchase" class="form-control" /></div>
+              <div><label class="form-label" for="invExpiry">Expiry Date</label><input type="date" id="invExpiry" class="form-control" /></div>
+            </div>
+          </div>
+
+          <div class="med-form-section">
+            <h3 class="med-form-section-title">Instructions &amp; Reminder Controls</h3>
+            <div class="form-grid">
+              <div style="grid-column:1 / -1;"><label class="form-label" for="medSpecial">Special Instructions</label><textarea id="medSpecial" class="form-control" rows="2"></textarea></div>
+              <div><label class="form-label" for="medDoctorNotes">Doctor Notes</label><textarea id="medDoctorNotes" class="form-control" rows="2"></textarea></div>
+              <div><label class="form-label" for="medPatientNotes">Patient Notes</label><textarea id="medPatientNotes" class="form-control" rows="2"></textarea></div>
+              <div style="grid-column:1 / -1;display:flex;gap:18px;flex-wrap:wrap;">
+                <label><input type="checkbox" id="medRemindersEnabled" checked /> Enable Reminders</label>
+                <label><input type="checkbox" id="medSoundEnabled" checked /> Alert Sound</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveMedBtn">Save Medication</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Medication Details Modal -->
+  <div class="modal-backdrop" id="medDetailModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="detailMedTitle">Medication Details</h2>
+          <p class="modal-subtitle" id="detailMedSubtitle"></p>
+        </div>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="medDetailBody" style="max-height:70vh;overflow-y:auto;"></div>
+      <div class="modal-footer" id="medDetailFooter"></div>
+    </div>
+  </div>
+
+  <!-- Dose Record / Skip / Snooze Modal -->
+  <div class="modal-backdrop" id="doseActionModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="doseActionTitle">Confirm Dose</h2>
+          <p class="modal-subtitle" id="doseActionSubtitle"></p>
+        </div>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="doseActionForm">
+        <div class="modal-body">
+          <input type="hidden" id="doseActionId" />
+          <input type="hidden" id="doseActionStatus" />
+          <div id="doseSkipReasonGroup" class="hidden" style="margin-bottom:12px;">
+            <label class="form-label" for="doseSkipReason">Reason for skipping (optional)</label>
+            <input type="text" id="doseSkipReason" class="form-control" maxlength="300" placeholder="e.g. Side effect, doctor advised pause, away from home" />
+          </div>
+          <div id="doseSnoozeGroup" class="hidden" style="margin-bottom:12px;">
+            <label class="form-label" for="doseSnoozeMins">Snooze for (minutes)</label>
+            <select id="doseSnoozeMins" class="form-control">
+              <option value="10">10 minutes</option>
+              <option value="15" selected>15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">60 minutes</option>
+              <option value="120">2 hours</option>
+            </select>
+          </div>
+          <label class="form-label" for="doseActionNotes">Notes (optional)</label>
+          <textarea id="doseActionNotes" class="form-control" rows="2" maxlength="1000"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="doseActionSubmitBtn">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Inventory Refill / Adjust Modal -->
+  <div class="modal-backdrop" id="inventoryModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="invModalTitle">Update Inventory</h2>
+          <p class="modal-subtitle" id="invModalSubtitle"></p>
+        </div>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="inventoryForm">
+        <div class="modal-body">
+          <input type="hidden" id="invMedId" />
+          <div class="form-grid">
+            <div>
+              <label class="form-label" for="invChangeType">Action</label>
+              <select id="invChangeType" class="form-control">
+                <option value="REFILL">Add Refill</option>
+                <option value="ADJUSTMENT">Set Exact Current Quantity</option>
+                <option value="RETURN">Return to Stock</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="invQty">Quantity *</label>
+              <input type="number" step="0.01" min="0" id="invQty" class="form-control" required />
+            </div>
+            <div><label class="form-label" for="invModalThreshold">Low Stock Threshold</label><input type="number" step="0.01" min="0" id="invModalThreshold" class="form-control" /></div>
+            <div><label class="form-label" for="invModalExpiry">Expiry Date</label><input type="date" id="invModalExpiry" class="form-control" /></div>
+            <div style="grid-column:1 / -1;"><label class="form-label" for="invModalNotes">Notes</label><input type="text" id="invModalNotes" class="form-control" maxlength="500" placeholder="Pharmacy, batch, or adjustment note" /></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Stock Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/medications.js"></script>
+</body>
+</html>

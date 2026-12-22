@@ -404,6 +404,135 @@
           contentType: res.headers.get("Content-Type") || blob.type || "application/octet-stream"
         };
       }
+    },
+
+    medications: {
+      getStats: function () {
+        return request("/medications/stats", { method: "GET" });
+      },
+      list: function (params) {
+        const qs = new URLSearchParams();
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach(function (k) {
+            const val = params[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              qs.set(k, String(val));
+            }
+          });
+        }
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/medications" + suffix, { method: "GET" });
+      },
+      getById: function (id) {
+        return request("/medications/" + encodeURIComponent(id), { method: "GET" });
+      },
+      create: function (data) {
+        return request("/medications", { method: "POST", body: data });
+      },
+      update: function (id, data) {
+        return request("/medications/" + encodeURIComponent(id), { method: "PUT", body: data });
+      },
+      pause: function (id) {
+        return request("/medications/" + encodeURIComponent(id) + "/pause", { method: "POST" });
+      },
+      resume: function (id) {
+        return request("/medications/" + encodeURIComponent(id) + "/resume", { method: "POST" });
+      },
+      complete: function (id) {
+        return request("/medications/" + encodeURIComponent(id) + "/complete", { method: "POST" });
+      },
+      archive: function (id) {
+        return request("/medications/" + encodeURIComponent(id) + "/archive", { method: "POST" });
+      },
+      dailySchedule: function (date, scope) {
+        const qs = new URLSearchParams();
+        if (date) qs.set("date", date);
+        if (scope && scope !== "ALL") qs.set("familyMemberScope", scope);
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/medications/schedule/daily" + suffix, { method: "GET" });
+      },
+      calendar: function (from, to, scope) {
+        const qs = new URLSearchParams({ from: from, to: to });
+        if (scope && scope !== "ALL") qs.set("familyMemberScope", scope);
+        return request("/medications/schedule/calendar?" + qs.toString(), { method: "GET" });
+      },
+      recordDose: function (doseId, data) {
+        return request("/medications/doses/" + encodeURIComponent(doseId) + "/record", {
+          method: "POST",
+          body: data
+        });
+      },
+      history: function (params) {
+        const qs = new URLSearchParams();
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach(function (k) {
+            const val = params[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              qs.set(k, String(val));
+            }
+          });
+        }
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/medications/doses/history" + suffix, { method: "GET" });
+      },
+      updateInventory: function (id, data) {
+        return request("/medications/" + encodeURIComponent(id) + "/inventory", {
+          method: "POST",
+          body: data
+        });
+      },
+      refillHistory: function () {
+        return request("/medications/inventory/history", { method: "GET" });
+      },
+      adherence: function (from, to) {
+        const qs = new URLSearchParams();
+        if (from) qs.set("from", from);
+        if (to) qs.set("to", to);
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/medications/adherence" + suffix, { method: "GET" });
+      },
+      safetyCenter: function () {
+        return request("/medications/safety-center", { method: "GET" });
+      },
+      askAssistant: function (data) {
+        return request("/medications/assistant", { method: "POST", body: data });
+      }
+    },
+
+    reminders: {
+      active: function () {
+        return request("/medication-reminders/active", { method: "GET" });
+      },
+      history: function () {
+        return request("/medication-reminders/history", { method: "GET" });
+      },
+      markShown: function (id, inApp, browser) {
+        return request(
+          "/medication-reminders/" + encodeURIComponent(id) + "/shown?inApp=" + (inApp ? "true" : "false") + "&browser=" + (browser ? "true" : "false"),
+          { method: "POST" }
+        );
+      },
+      dismiss: function (id) {
+        return request("/medication-reminders/" + encodeURIComponent(id) + "/dismiss", { method: "POST" });
+      },
+      getPreferences: function () {
+        return request("/medication-reminders/preferences", { method: "GET" });
+      },
+      updatePreferences: function (data) {
+        return request("/medication-reminders/preferences", { method: "PUT", body: data });
+      },
+      listPushSubscriptions: function () {
+        return request("/medication-reminders/push-subscriptions", { method: "GET" });
+      },
+      registerPushSubscription: function (data) {
+        return request("/medication-reminders/push-subscriptions", { method: "POST", body: data });
+      },
+      deletePushSubscription: function (id) {
+        return request("/medication-reminders/push-subscriptions/" + encodeURIComponent(id), { method: "DELETE" });
+      },
+      testPush: function () {
+        return request("/medication-reminders/push-subscriptions/test", { method: "POST" });
+      }
     }
   };
 })(window);

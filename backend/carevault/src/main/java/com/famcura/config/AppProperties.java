@@ -25,6 +25,8 @@ public class AppProperties {
     private Gemini gemini = new Gemini();
     private Storage storage = new Storage();
     private Cors cors = new Cors();
+    private WebPush webPush = new WebPush();
+    private Reminder reminder = new Reminder();
 
     @Getter
     @Setter
@@ -67,5 +69,24 @@ public class AppProperties {
                 "http://localhost:3000",
                 "http://localhost:8080"
         ));
+    }
+
+    @Getter
+    @Setter
+    public static class WebPush {
+        /** Base64url-encoded uncompressed EC P-256 public key (65 bytes). */
+        private String publicKey = "";
+        /** Base64url-encoded EC P-256 private scalar (32 bytes). */
+        private String privateKey = "";
+        /** VAPID subject (mailto: or https:// origin). */
+        private String subject = "mailto:admin@famcura.local";
+    }
+
+    @Getter
+    @Setter
+    public static class Reminder {
+        private boolean schedulerEnabled = true;
+        private long pollIntervalMs = 60_000L;
+        private int lookaheadHours = 24;
     }
 }
