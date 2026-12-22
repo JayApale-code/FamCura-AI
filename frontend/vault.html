@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Vault — FamCura AI</title>
+  <meta name="description" content="Securely store, organize, search, preview, and understand your family's medical documents." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/vault.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true">
+            <img src="assets/famcura-logo.svg" alt="" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li>
+              <a href="dashboard.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="family.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Family Members</span>
+              </a>
+            </li>
+            <li>
+              <a href="vault.html" class="nav-link active" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+                <span>Medical Vault</span>
+              </a>
+            </li>
+            <li>
+              <a href="medications.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                <span>Medications</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="metrics.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Health Metrics</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="appointments.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                <span>Appointments</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+            <li>
+              <a href="summary.html" class="nav-link is-soon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                <span>AI Summary</span>
+                <span class="nav-pill-soon">Soon</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li>
+              <a href="settings.html" class="nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">FC</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>FamCura</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Medical Vault</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-chip" id="vaultAiStatusChip">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="vaultAiStatusText">Vault Secured</span>
+          </span>
+          <button type="button" class="btn btn-primary btn-sm" id="topbarUploadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>Upload Documents</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content animate-page">
+        <div class="page-header">
+          <div class="page-header-copy">
+            <h1>Medical Vault</h1>
+            <p>Store, organize, preview, and review prescriptions, lab reports, and imaging records for your entire family.</p>
+          </div>
+          <div class="page-header-actions">
+            <button type="button" class="btn btn-secondary" id="refreshVaultBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="openUploadModalBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>Add Medical Document</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Auth / Error State Container -->
+        <section id="vaultStateContainer" class="hidden"></section>
+
+        <!-- Main Vault Workspace -->
+        <div id="vaultWorkspace">
+          <!-- Overview KPI Cards (6 real backend metrics) -->
+          <section class="vault-kpi-grid" aria-label="Medical Vault overview">
+            <div class="card kpi-card"><div class="kpi-icon tone-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><div><div class="kpi-value" id="kpiVaultTotal">—</div><div class="kpi-label">Total Documents</div></div></div>
+            <div class="card kpi-card"><div class="kpi-icon tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/></svg></div><div><div class="kpi-value" id="kpiVaultRx">—</div><div class="kpi-label">Prescriptions</div></div></div>
+            <div class="card kpi-card"><div class="kpi-icon tone-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/></svg></div><div><div class="kpi-value" id="kpiVaultLabs">—</div><div class="kpi-label">Lab Reports</div></div></div>
+            <div class="card kpi-card"><div class="kpi-icon tone-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div><div><div class="kpi-value" id="kpiVaultImaging">—</div><div class="kpi-label">Imaging Reports</div></div></div>
+            <div class="card kpi-card"><div class="kpi-icon tone-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="kpi-value" id="kpiVaultMembers">—</div><div class="kpi-label">Members w/ Records</div></div></div>
+            <div class="card kpi-card"><div class="kpi-icon tone-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="kpi-value" id="kpiVaultRecent">—</div><div class="kpi-label">Added (30 Days)</div></div></div>
+          </section>
+
+          <!-- Family Member Selector -->
+          <section class="vault-member-strip-wrap" aria-label="Select family member record collection">
+            <div class="vault-member-strip-label">Record Collection</div>
+            <div class="vault-member-strip" id="vaultMemberStrip"></div>
+          </section>
+
+          <!-- View Tabs -->
+          <div class="vault-tabs" role="tablist" aria-label="Vault view">
+            <button type="button" class="vault-tab-btn active" data-view="documents" role="tab" aria-selected="true">Documents</button>
+            <button type="button" class="vault-tab-btn" data-view="timeline" role="tab" aria-selected="false">Timeline</button>
+            <button type="button" class="vault-tab-btn" data-view="recent" role="tab" aria-selected="false">Recent Activity</button>
+            <button type="button" class="vault-tab-btn" data-view="labs" role="tab" aria-selected="false">Lab Trends</button>
+          </div>
+
+          <!-- Documents View -->
+          <section id="vaultViewDocuments">
+            <div class="card toolbar-card" aria-label="Search and filter documents">
+              <div class="toolbar-top">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" id="vaultSearchInput" class="search-input" placeholder="Search title, doctor, hospital, diagnosis, or tags..." aria-label="Search medical documents" />
+                </div>
+                <div class="toolbar-selects">
+                  <select id="vaultCategorySelect" class="filter-select" aria-label="Filter by category">
+                    <option value="">All Categories</option>
+                  </select>
+                  <input type="date" id="vaultDateFrom" class="filter-select" style="padding-right:12px;" title="Document date from" aria-label="Document date from" />
+                  <input type="date" id="vaultDateTo" class="filter-select" style="padding-right:12px;" title="Document date to" aria-label="Document date to" />
+                  <select id="vaultSortSelect" class="filter-select" aria-label="Sort documents">
+                    <option value="newest">Sort: Recently Added</option>
+                    <option value="oldest">Oldest Uploads</option>
+                    <option value="docDateDesc">Medical Date (Newest)</option>
+                    <option value="docDateAsc">Medical Date (Oldest)</option>
+                    <option value="titleAsc">Title (A–Z)</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="filter-pills" id="vaultGroupPills" role="group" aria-label="Quick filters">
+                  <button type="button" class="filter-pill active" data-group="">All Documents</button>
+                  <button type="button" class="filter-pill" data-group="PRESCRIPTION">Prescriptions</button>
+                  <button type="button" class="filter-pill" data-group="LAB">Lab Reports</button>
+                  <button type="button" class="filter-pill" data-group="IMAGING">Imaging</button>
+                  <button type="button" class="filter-pill" data-group="HOSPITAL">Hospital Records</button>
+                </div>
+                <span id="vaultResultsMeta" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;"></span>
+              </div>
+            </div>
+
+            <div id="vaultDocsLoader" class="hidden"></div>
+            <div id="vaultDocsGrid" class="vault-docs-grid"></div>
+            <div id="vaultDocsEmpty" class="hidden"></div>
+            <div id="vaultPagination" class="vault-pagination hidden"></div>
+          </section>
+
+          <!-- Timeline View -->
+          <section id="vaultViewTimeline" class="hidden"></section>
+
+          <!-- Recent Activity View -->
+          <section id="vaultViewRecent" class="hidden"></section>
+
+          <!-- Lab Comparisons View -->
+          <section id="vaultViewLabs" class="hidden"></section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Upload Medical Documents Modal -->
+  <div class="modal-backdrop" id="vaultUploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:680px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="uploadModalTitle">Upload Medical Documents</h2>
+          <p class="modal-subtitle">PDF, JPG, JPEG, or PNG · up to 10 MB per file · private authenticated storage.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <form id="vaultUploadForm" novalidate style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body">
+          <div class="vault-dropzone" id="vaultDropzone" tabindex="0" role="button" aria-label="Click or drag medical files here to upload">
+            <div class="vault-dropzone-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            </div>
+            <div style="font-weight:700;font-size:0.95rem;">Drag &amp; drop medical files here, or click to browse</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Supports multiple PDF, JPG, JPEG, and PNG files (max 10 MB each)</div>
+            <input type="file" id="vaultFileInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple class="hidden" />
+          </div>
+
+          <div class="vault-upload-queue" id="vaultUploadQueue"></div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="uploadMemberSelect" class="form-label">Assign To</label>
+              <select id="uploadMemberSelect" name="familyMemberId" class="form-control">
+                <option value="">My Medical Records (Self)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="uploadCategorySelect" class="form-label">Category <span class="req">*</span></label>
+              <select id="uploadCategorySelect" name="category" class="form-control"></select>
+            </div>
+            <div class="form-group span-2">
+              <label for="uploadTitleInput" class="form-label">Document Title <span class="form-hint" style="font-weight:400;">(optional — defaults to filename for multi-upload)</span></label>
+              <input type="text" id="uploadTitleInput" name="title" class="form-control" maxlength="200" placeholder="e.g., Annual Blood Test Report" />
+            </div>
+            <div class="form-group">
+              <label for="uploadDoctorInput" class="form-label">Doctor Name</label>
+              <input type="text" id="uploadDoctorInput" name="doctorName" class="form-control" maxlength="150" placeholder="e.g., Dr. Sharma" />
+            </div>
+            <div class="form-group">
+              <label for="uploadFacilityInput" class="form-label">Hospital / Laboratory</label>
+              <input type="text" id="uploadFacilityInput" name="facilityName" class="form-control" maxlength="180" placeholder="e.g., City Diagnostic Lab" />
+            </div>
+            <div class="form-group">
+              <label for="uploadDateInput" class="form-label">Medical Document Date</label>
+              <input type="date" id="uploadDateInput" name="documentDate" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="uploadTagsInput" class="form-label">Tags</label>
+              <input type="text" id="uploadTagsInput" name="tags" class="form-control" maxlength="500" placeholder="annual, blood, fasting (comma-separated)" />
+            </div>
+            <div class="form-group span-2">
+              <label for="uploadDiagnosisInput" class="form-label">Diagnosis Mentioned (optional)</label>
+              <input type="text" id="uploadDiagnosisInput" name="diagnosis" class="form-control" maxlength="500" placeholder="Only enter if written on the document" />
+            </div>
+            <div class="form-group span-2">
+              <label for="uploadNotesInput" class="form-label">Notes</label>
+              <textarea id="uploadNotesInput" name="notes" class="form-control" maxlength="5000" placeholder="Additional context or follow-up reminders..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Close</button>
+          <button type="submit" class="btn btn-primary" id="startUploadBtn">Upload Securely</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Document Details, Authenticated Preview & AI Review Modal -->
+  <div class="modal-backdrop" id="vaultDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" aria-hidden="true">
+    <div class="modal-dialog vault-detail-dialog">
+      <div class="modal-header">
+        <div style="min-width:0;flex:1;">
+          <h2 class="modal-title" id="detailModalTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Medical Document</h2>
+          <p class="modal-subtitle" id="detailModalSubtitle"></p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" class="btn btn-secondary btn-sm" id="detailDownloadBtn">Download</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="detailDeleteBtn">Delete</button>
+          <button type="button" class="modal-close-btn" data-modal-close aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="vault-detail-split">
+        <!-- Left: Authenticated Binary Preview -->
+        <div class="vault-preview-pane" id="vaultPreviewPane"></div>
+
+        <!-- Right: Details / Edit / AI Intelligence -->
+        <div class="vault-inspector-pane">
+          <div class="inspector-tabs" role="tablist">
+            <button type="button" class="vault-tab-btn active" data-inspector-tab="info" role="tab">Details &amp; Edit</button>
+            <button type="button" class="vault-tab-btn" data-inspector-tab="ai" role="tab">AI Intelligence</button>
+          </div>
+
+          <div id="inspectorTabInfo"></div>
+          <div id="inspectorTabAi" class="hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/vault.js"></script>
+</body>
+</html>

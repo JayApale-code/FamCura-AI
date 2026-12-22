@@ -204,6 +204,7 @@
   window.FamCuraAPI = {
     ApiError: ApiError,
     getApiBase: getApiBase,
+    getAccessToken: getAccessToken,
     warmup: function () {
       if (isLocalHost()) return;
       try {
@@ -280,6 +281,128 @@
       },
       changePassword: function (data) {
         return request("/settings/password", { method: "PUT", body: data });
+      }
+    },
+
+    vault: {
+      getStats: function () {
+        return request("/medical-vault/stats", { method: "GET" });
+      },
+      list: function (params) {
+        const qs = new URLSearchParams();
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach(function (k) {
+            const val = params[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              qs.set(k, String(val));
+            }
+          });
+        }
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/medical-vault/documents" + suffix, { method: "GET" });
+      },
+      getById: function (id) {
+        return request("/medical-vault/documents/" + encodeURIComponent(id), { method: "GET" });
+      },
+      updateMetadata: function (id, data) {
+        return request("/medical-vault/documents/" + encodeURIComponent(id), {
+          method: "PUT",
+          body: data
+        });
+      },
+      remove: function (id) {
+        return request("/medical-vault/documents/" + encodeURIComponent(id), { method: "DELETE" });
+      },
+      getTimeline: function (scope) {
+        const suffix = scope ? "?familyMemberScope=" + encodeURIComponent(scope) : "";
+        return request("/medical-vault/timeline" + suffix, { method: "GET" });
+      },
+      getLabComparisons: function (scope) {
+        const suffix = scope ? "?familyMemberScope=" + encodeURIComponent(scope) : "";
+        return request("/medical-vault/lab-comparisons" + suffix, { method: "GET" });
+      },
+      analyzeWithAi: function (id) {
+        return request("/medical-vault/documents/" + encodeURIComponent(id) + "/analyze", {
+          method: "POST"
+        });
+      },
+      confirmAi: function (id, data) {
+        return request("/medical-vault/documents/" + encodeURIComponent(id) + "/confirm-ai", {
+          method: "POST",
+          body: data
+        });
+      },
+      uploadWithProgress: function (formData, onProgress) {
+        return new Promise(function (resolve, reject) {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", getApiBase() + "/medical-vault/documents", true);
+          const token = getAccessToken();
+          if (token) {
+            xhr.setRequestHeader("Authorization", "Bearer " + token);
+          }
+          xhr.upload.addEventListener("progress", function (event) {
+            if (event.lengthComputable && typeof onProgress === "function") {
+              onProgress(Math.round((event.loaded / event.total) * 100));
+            }
+          });
+          xhr.addEventListener("load", function () {
+            let payload = null;
+            try {
+              payload = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+            } catch (_) {
+              payload = null;
+            }
+            if (xhr.status >= 200 && xhr.status < 300 && (!payload || payload.success !== false)) {
+              resolve(payload);
+            } else {
+              const msg =
+                (payload && payload.message) ||
+                (xhr.status === 413
+                  ? "File exceeds the maximum allowed upload size."
+                  : "Upload failed with status " + xhr.status + ".");
+              reject(new ApiError(msg, xhr.status, payload ? payload.errors : null));
+            }
+          });
+          xhr.addEventListener("error", function () {
+            reject(
+              new ApiError(
+                isLocalHost()
+                  ? "Unable to reach the FamCura server on port 8080."
+                  : "The FamCura server is waking up or temporarily unreachable. Please try again in a moment.",
+                0
+              )
+            );
+          });
+          xhr.send(formData);
+        });
+      },
+      fetchBinary: async function (id, mode) {
+        const action = mode === "download" ? "download" : "preview";
+        const url = getApiBase() + "/medical-vault/documents/" + encodeURIComponent(id) + "/" + action;
+        const token = getAccessToken();
+        const headers = {};
+        if (token) headers.Authorization = "Bearer " + token;
+
+        let res = await fetch(url, { method: "GET", headers: headers });
+        if (res.status === 401 && getRefreshToken()) {
+          const refreshed = await performRefresh();
+          if (refreshed) {
+            headers.Authorization = "Bearer " + getAccessToken();
+            res = await fetch(url, { method: "GET", headers: headers });
+          }
+        }
+        if (!res.ok) {
+          throw new ApiError("Could not load document file.", res.status);
+        }
+        const blob = await res.blob();
+        const disp = res.headers.get("Content-Disposition") || "";
+        const match = disp.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+        const rawName = match ? decodeURIComponent(match[1] || match[2]) : "medical-document";
+        return {
+          blob: blob,
+          filename: rawName,
+          contentType: res.headers.get("Content-Type") || blob.type || "application/octet-stream"
+        };
       }
     }
   };
