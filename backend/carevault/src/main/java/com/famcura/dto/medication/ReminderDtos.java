@@ -24,6 +24,7 @@ public final class ReminderDtos {
             String patientName,
             ReminderType reminderType,
             ReminderStatus status,
+            com.famcura.entity.DoseStatus doseStatus,
             Instant scheduledForUtc,
             LocalDate scheduledDate,
             LocalTime scheduledTime,

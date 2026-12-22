@@ -503,6 +503,18 @@
       active: function () {
         return request("/medication-reminders/active", { method: "GET" });
       },
+      upcoming: function () {
+        return request("/medication-reminders/upcoming", { method: "GET" });
+      },
+      toggle: function (id, enabled) {
+        return request("/medication-reminders/" + encodeURIComponent(id) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
+      toggleMedication: function (medicationId, enabled) {
+        return request("/medication-reminders/medications/" + encodeURIComponent(medicationId) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
+      toggleSchedule: function (scheduleId, enabled) {
+        return request("/medication-reminders/schedules/" + encodeURIComponent(scheduleId) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
       history: function () {
         return request("/medication-reminders/history", { method: "GET" });
       },

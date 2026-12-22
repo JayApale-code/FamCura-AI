@@ -23,6 +23,24 @@ public interface MedicationReminderRepository extends JpaRepository<MedicationRe
     List<MedicationReminder> findAllByMedicationIdAndStatusIn(Long medicationId, Collection<ReminderStatus> statuses);
 
     @Query("SELECT r FROM MedicationReminder r "
+            + "WHERE r.dose.schedule.id = :scheduleId AND r.status IN :statuses")
+    List<MedicationReminder> findAllByScheduleIdAndStatusIn(
+            @Param("scheduleId") Long scheduleId,
+            @Param("statuses") Collection<ReminderStatus> statuses
+    );
+
+    @Query("SELECT r FROM MedicationReminder r "
+            + "WHERE r.user.id = :userId "
+            + "AND r.status IN :statuses "
+            + "AND r.scheduledForUtc > :now "
+            + "ORDER BY r.scheduledForUtc ASC")
+    List<MedicationReminder> findUpcomingForUser(
+            @Param("userId") Long userId,
+            @Param("statuses") Collection<ReminderStatus> statuses,
+            @Param("now") Instant now
+    );
+
+    @Query("SELECT r FROM MedicationReminder r "
             + "WHERE r.user.id = :userId "
             + "AND r.status IN :statuses "
             + "AND r.scheduledForUtc <= :now "

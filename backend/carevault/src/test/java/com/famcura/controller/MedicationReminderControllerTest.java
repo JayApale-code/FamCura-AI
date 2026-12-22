@@ -25,6 +25,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -83,5 +84,38 @@ class MedicationReminderControllerTest {
                         .header("Authorization", "Bearer " + VALID_JWT))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
+    }
+
+    @Test
+    void upcoming_authenticatedReturnsList() throws Exception {
+        mockAuth();
+        when(reminderService.getUpcomingReminders(AUTH_USER_ID)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/v1/medication-reminders/upcoming")
+                        .header("Authorization", "Bearer " + VALID_JWT))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
+    }
+
+    @Test
+    void toggleScheduleSlot_returnsUpdatedFlag() throws Exception {
+        mockAuth();
+        when(reminderService.toggleScheduleSlot(AUTH_USER_ID, 25L, false)).thenReturn(false);
+
+        mockMvc.perform(patch("/api/v1/medication-reminders/schedules/25/toggle?enabled=false")
+                        .header("Authorization", "Bearer " + VALID_JWT))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.enabled").value(false));
+    }
+
+    @Test
+    void toggleMedicationReminders_returnsUpdatedFlag() throws Exception {
+        mockAuth();
+        when(reminderService.toggleMedicationReminders(AUTH_USER_ID, 9L, true)).thenReturn(true);
+
+        mockMvc.perform(patch("/api/v1/medication-reminders/medications/9/toggle?enabled=true")
+                        .header("Authorization", "Bearer " + VALID_JWT))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.enabled").value(true));
     }
 }

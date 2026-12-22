@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FamCura AI — Medication Reminder Service Worker (Web Push + Click Actions)
+   FamCura AI — Medication Reminder Service Worker (Web Push + Deep Links)
    ========================================================================== */
 
 self.addEventListener("install", function () {
@@ -28,6 +28,14 @@ self.addEventListener("push", function (event) {
     }
   }
 
+  const actions = payload.doseId
+    ? [
+        { action: "TAKEN", title: "Mark Taken" },
+        { action: "SNOOZED", title: "Snooze 15m" },
+        { action: "SKIPPED", title: "Skip" }
+      ]
+    : [];
+
   const options = {
     body: payload.body,
     icon: "/assets/famcura-logo.svg",
@@ -35,6 +43,7 @@ self.addEventListener("push", function (event) {
     tag: payload.doseId ? "famcura-dose-" + payload.doseId : "famcura-reminder",
     renotify: true,
     requireInteraction: true,
+    actions: actions,
     data: {
       url: payload.url || "/medications.html",
       reminderId: payload.reminderId || null,
@@ -47,14 +56,26 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "/medications.html";
+  const data = event.notification.data || {};
+  let targetUrl = data.url || "/medications.html";
+
+  // Deep-link action opens confirmation dialog inside the app (never auto-marks taken silently)
+  if (data.doseId && event.action) {
+    targetUrl =
+      "/medications.html?doseId=" +
+      encodeURIComponent(data.doseId) +
+      "&action=" +
+      encodeURIComponent(event.action);
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clients) {
       for (let i = 0; i < clients.length; i++) {
         const client = clients[i];
-        if (client.url.indexOf("medications.html") !== -1 && "focus" in client) {
-          return client.focus();
+        if (client.url.indexOf("medications.html") !== -1 && "navigate" in client && "focus" in client) {
+          return client.navigate(targetUrl).then(function () {
+            return client.focus();
+          });
         }
       }
       if (self.clients.openWindow) {

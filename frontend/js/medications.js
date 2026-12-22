@@ -103,11 +103,24 @@
     await Promise.all([loadStats(), loadVaultDocs(), loadPreferences(), loadAllMedOptions()]);
     await loadActiveReminders();
     await loadTabContent(state.activeTab);
+    handleDeepLinkAction();
 
     // Poll backend every 60s for persistent due reminders (no fake timers)
     state.pollHandle = window.setInterval(function () {
       loadActiveReminders();
     }, 60000);
+  }
+
+  function handleDeepLinkAction() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const doseId = params.get("doseId");
+      const action = params.get("action");
+      if (doseId && action && ["TAKEN", "SKIPPED", "SNOOZED"].indexOf(action) !== -1) {
+        openDoseActionModal(doseId, action, "Scheduled Medication Dose");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (_) {}
   }
 
   async function loadUserSummary() {
@@ -280,7 +293,7 @@
           if (!r.inAppShown || allowBrowser) {
             API.reminders.markShown(r.id, true, Boolean(allowBrowser)).catch(function () {});
           }
-          if (!playedSound && r.soundEnabled && state.prefs && state.prefs.soundEnabled && r.reminderType !== "UPCOMING") {
+          if (!playedSound && !r.inAppShown && r.soundEnabled && state.prefs && state.prefs.soundEnabled && r.reminderType !== "UPCOMING") {
             playAlertTone(state.prefs.soundTone || "SOFT_CHIME");
             playedSound = true;
           }
@@ -680,7 +693,11 @@
   async function loadRemindersPanel() {
     await loadPreferences();
     try {
-      const [histRes, subRes] = await Promise.all([API.reminders.history(), API.reminders.listPushSubscriptions()]);
+      const [upRes, histRes, subRes] = await Promise.all([
+        API.reminders.upcoming(),
+        API.reminders.history(),
+        API.reminders.listPushSubscriptions()
+      ]);
       const subs = (subRes && subRes.data) || [];
       el("pushSubscriptionsList").innerHTML = subs.length
         ? '<div class="med-info-box"><strong>Registered Devices:</strong> ' +
@@ -697,17 +714,64 @@
         });
       });
 
-      const list = (histRes && histRes.data) || [];
+      const upcoming = (upRes && upRes.data) || [];
+      el("upcomingRemindersContainer").innerHTML = upcoming.length
+        ? '<table class="med-table"><thead><tr><th>Scheduled</th><th>Medicine</th><th>Patient</th><th>Status</th><th>Toggle</th></tr></thead><tbody>' +
+          upcoming.map(function (r) {
+            return "<tr><td>" + UI.escapeHtml(r.scheduledDate + " " + formatTime12(r.scheduledTime)) +
+              "</td><td><strong>" + UI.escapeHtml(r.medicationName) + "</strong>" + (r.dosage ? " · " + UI.escapeHtml(r.dosage) : "") +
+              "</td><td>" + UI.escapeHtml(r.patientName) +
+              '</td><td><span class="med-status-pill is-' + UI.escapeHtml(r.status) + '">' + UI.escapeHtml(r.reminderType) + "</span></td>" +
+              '<td><button type="button" class="btn btn-ghost btn-sm" data-toggle-rem="' + r.id + '" data-next-enabled="false">Disable</button></td></tr>';
+          }).join("") + "</tbody></table>"
+        : '<div class="med-info-box">No future upcoming reminder alerts queued right now.</div>';
+
+      el("upcomingRemindersContainer").querySelectorAll("[data-toggle-rem]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await API.reminders.toggle(b.getAttribute("data-toggle-rem"), b.getAttribute("data-next-enabled") === "true");
+          UI.toast({ type: "success", title: "Reminder updated", message: "Individual reminder status saved." });
+          loadRemindersPanel();
+        });
+      });
+
+      const filter = el("remHistoryFilter") ? el("remHistoryFilter").value : "ALL";
+      const allHist = (histRes && histRes.data) || [];
+      const list = allHist.filter(function (r) {
+        if (filter === "ALL") return true;
+        if (filter === "UPCOMING") return r.reminderType === "UPCOMING" || r.doseStatus === "UPCOMING";
+        if (filter === "DUE") return r.reminderType === "DUE" && r.doseStatus === "DUE";
+        if (filter === "SNOOZED") return r.reminderType === "SNOOZED" || r.doseStatus === "SNOOZED";
+        if (filter === "TAKEN") return r.doseStatus === "TAKEN";
+        if (filter === "SKIPPED") return r.doseStatus === "SKIPPED";
+        if (filter === "MISSED") return r.doseStatus === "MISSED" || r.reminderType === "MISSED";
+        if (filter === "DISABLED") return r.status === "DISABLED" || r.status === "DISMISSED";
+        return true;
+      });
+
       el("reminderHistoryContainer").innerHTML = list.length
-        ? '<table class="med-table"><thead><tr><th>Scheduled</th><th>Type</th><th>Medicine</th><th>Patient</th><th>Status</th><th>Channels</th></tr></thead><tbody>' +
+        ? '<table class="med-table"><thead><tr><th>Scheduled</th><th>Type</th><th>Medicine</th><th>Patient</th><th>Dose</th><th>Reminder</th><th>Channels</th><th>Action</th></tr></thead><tbody>' +
           list.map(function (r) {
             const ch = [r.inAppShown ? "In-App" : "", r.browserShown ? "Browser" : "", r.pushSent ? "Push" : ""].filter(Boolean).join(", ") || "Pending";
+            const isDisabled = r.status === "DISABLED" || r.status === "DISMISSED";
+            const toggleBtn = (r.doseStatus === "UPCOMING" || r.doseStatus === "DUE" || r.doseStatus === "SNOOZED")
+              ? '<button type="button" class="btn btn-ghost btn-sm" data-toggle-rem="' + r.id + '" data-next-enabled="' + (isDisabled ? "true" : "false") + '">' + (isDisabled ? "Enable" : "Disable") + "</button>"
+              : "—";
             return "<tr><td>" + UI.escapeHtml(r.scheduledDate + " " + formatTime12(r.scheduledTime)) +
               '</td><td><span class="med-status-pill is-' + UI.escapeHtml(r.reminderType) + '">' + UI.escapeHtml(r.reminderType) + "</span></td><td><strong>" +
               UI.escapeHtml(r.medicationName) + "</strong></td><td>" + UI.escapeHtml(r.patientName) +
-              '</td><td><span class="med-status-pill is-' + UI.escapeHtml(r.status) + '">' + UI.escapeHtml(r.status) + "</span></td><td>" + UI.escapeHtml(ch) + "</td></tr>";
+              '</td><td><span class="med-status-pill is-' + UI.escapeHtml(r.doseStatus || "UPCOMING") + '">' + UI.escapeHtml(r.doseStatus || "—") + "</span>" +
+              '</td><td><span class="med-status-pill is-' + UI.escapeHtml(r.status) + '">' + UI.escapeHtml(r.status) + "</span></td><td>" + UI.escapeHtml(ch) +
+              "</td><td>" + toggleBtn + "</td></tr>";
           }).join("") + "</tbody></table>"
-        : '<div class="med-info-box">No reminder history entries yet.</div>';
+        : '<div class="med-info-box">No reminders match the selected filter.</div>';
+
+      el("reminderHistoryContainer").querySelectorAll("[data-toggle-rem]").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await API.reminders.toggle(b.getAttribute("data-toggle-rem"), b.getAttribute("data-next-enabled") === "true");
+          UI.toast({ type: "success", title: "Reminder updated", message: "Individual reminder status saved." });
+          loadRemindersPanel();
+        });
+      });
     } catch (err) {
       el("reminderHistoryContainer").innerHTML = '<div class="med-disclaimer">' + UI.escapeHtml(err.message) + "</div>";
     }
@@ -963,15 +1027,27 @@
         return formatTime12(s.timeOfDay) + (s.daysOfWeek ? " (days " + s.daysOfWeek + ")" : " (daily)");
       }).join(", ");
 
+      const slotRowsHtml = (m.schedules || []).map(function (s) {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-subtle);">' +
+          "<span><strong>" + UI.escapeHtml(formatTime12(s.timeOfDay)) + "</strong>" +
+          (s.label ? " · " + UI.escapeHtml(s.label) : "") +
+          (s.daysOfWeek ? " (days " + UI.escapeHtml(s.daysOfWeek) + ")" : " (daily)") +
+          ' <span class="med-status-pill is-' + (s.enabled ? "ACTIVE" : "DISABLED") + '">' + (s.enabled ? "On" : "Off") + "</span></span>" +
+          '<button type="button" class="btn btn-ghost btn-sm" data-toggle-slot="' + s.id + '" data-slot-next="' + (s.enabled ? "false" : "true") + '">' + (s.enabled ? "Disable" : "Enable") + "</button>" +
+        "</div>";
+      }).join("");
+
       el("medDetailBody").innerHTML =
         '<div class="form-grid" style="margin-bottom:14px;">' +
           '<div><div class="med-spec-label">Generic / Brand</div><div class="med-spec-val">' + UI.escapeHtml([m.genericName, m.brandName].filter(Boolean).join(" / ") || "—") + "</div></div>" +
           '<div><div class="med-spec-label">Strength / Category</div><div class="med-spec-val">' + UI.escapeHtml([m.strength, m.category].filter(Boolean).join(" · ") || "—") + "</div></div>" +
           '<div><div class="med-spec-label">Prescribed By</div><div class="med-spec-val">' + UI.escapeHtml(m.prescribedBy || "—") + "</div></div>" +
           '<div><div class="med-spec-label">Vault Prescription</div><div class="med-spec-val">' + (m.prescriptionDocumentTitle ? UI.escapeHtml(m.prescriptionDocumentTitle) : "None linked") + "</div></div>" +
-          '<div><div class="med-spec-label">Schedule</div><div class="med-spec-val">' + UI.escapeHtml(times || "—") + "</div></div>" +
+          '<div><div class="med-spec-label">Reminders</div><div class="med-spec-val">' + (m.remindersEnabled ? "Enabled" : "Disabled") +
+            ' <button type="button" class="btn btn-ghost btn-sm" id="detToggleMedRemBtn" style="margin-left:6px;">' + (m.remindersEnabled ? "Turn Off" : "Turn On") + "</button></div></div>" +
           '<div><div class="med-spec-label">30-Day Adherence</div><div class="med-spec-val">' + d.adherencePercent30d + "% (" + d.taken30d + " taken, " + d.missed30d + " missed, " + d.skipped30d + " skipped)</div></div>" +
         "</div>" +
+        '<div class="med-info-box"><strong>Individual Reminder Times</strong>' + (slotRowsHtml || "<div>No schedule slots.</div>") + "</div>" +
         (m.specialInstructions ? '<div class="med-info-box"><strong>Instructions:</strong> ' + UI.escapeHtml(m.specialInstructions) + "</div>" : "") +
         '<h3 class="schedule-bucket-title">Recent Dose Activity</h3>' +
         (d.recentDoses.length
@@ -989,6 +1065,23 @@
       if (m.status !== "COMPLETED" && m.status !== "ARCHIVED") footer += '<button type="button" class="btn btn-secondary btn-sm" id="detCompleteBtn">Mark Completed</button>';
       if (m.status !== "ARCHIVED") footer += '<button type="button" class="btn btn-ghost btn-sm" id="detArchiveBtn">Archive</button>';
       el("medDetailFooter").innerHTML = footer;
+
+      if (el("detToggleMedRemBtn")) {
+        el("detToggleMedRemBtn").addEventListener("click", async function () {
+          await API.reminders.toggleMedication(m.id, !m.remindersEnabled);
+          UI.toast({ type: "success", title: "Reminders updated", message: "Medication reminder setting saved." });
+          openDetailsModal(m.id);
+          loadActiveReminders();
+        });
+      }
+      el("medDetailBody").querySelectorAll("[data-toggle-slot]").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          await API.reminders.toggleSchedule(btn.getAttribute("data-toggle-slot"), btn.getAttribute("data-slot-next") === "true");
+          UI.toast({ type: "success", title: "Schedule updated", message: "Time-slot reminder toggled." });
+          openDetailsModal(m.id);
+          loadActiveReminders();
+        });
+      });
 
       el("detEditBtn").addEventListener("click", function () { UI.closeModal(el("medDetailModal")); openEditModal(m.id); });
       if (el("detPauseBtn")) el("detPauseBtn").addEventListener("click", function () { confirmLifecycle(m.id, "pause", "Pause this medication? Future reminders stop, and history is preserved."); });
@@ -1104,6 +1197,9 @@
     });
 
     el("histApplyBtn").addEventListener("click", loadHistoryAndAdherence);
+    if (el("remHistoryFilter")) {
+      el("remHistoryFilter").addEventListener("change", loadRemindersPanel);
+    }
 
     el("doseActionForm").addEventListener("submit", async function (e) {
       e.preventDefault();

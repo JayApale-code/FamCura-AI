@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -43,6 +44,54 @@ public class MedicationReminderController {
         return ResponseEntity.ok(ApiResponse.ok(
                 "Active due reminders retrieved",
                 reminderService.getActiveDueReminders(currentUser.getId())
+        ));
+    }
+
+    @GetMapping("/upcoming")
+    public ResponseEntity<ApiResponse<List<ReminderResponse>>> upcoming(
+            @AuthenticationPrincipal CustomUserDetails currentUser
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                "Upcoming reminders retrieved",
+                reminderService.getUpcomingReminders(currentUser.getId())
+        ));
+    }
+
+    @PatchMapping("/{id}/toggle")
+    public ResponseEntity<ApiResponse<ReminderResponse>> toggle(
+            @AuthenticationPrincipal CustomUserDetails currentUser,
+            @PathVariable Long id,
+            @RequestParam("enabled") boolean enabled
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                enabled ? "Reminder enabled" : "Reminder disabled",
+                reminderService.toggleReminder(currentUser.getId(), id, enabled)
+        ));
+    }
+
+    @PatchMapping("/medications/{medicationId}/toggle")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> toggleMedicationReminders(
+            @AuthenticationPrincipal CustomUserDetails currentUser,
+            @PathVariable Long medicationId,
+            @RequestParam("enabled") boolean enabled
+    ) {
+        boolean result = reminderService.toggleMedicationReminders(currentUser.getId(), medicationId, enabled);
+        return ResponseEntity.ok(ApiResponse.ok(
+                result ? "Medication reminders enabled" : "Medication reminders disabled",
+                Map.of("medicationId", medicationId, "enabled", result)
+        ));
+    }
+
+    @PatchMapping("/schedules/{scheduleId}/toggle")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> toggleScheduleSlot(
+            @AuthenticationPrincipal CustomUserDetails currentUser,
+            @PathVariable Long scheduleId,
+            @RequestParam("enabled") boolean enabled
+    ) {
+        boolean result = reminderService.toggleScheduleSlot(currentUser.getId(), scheduleId, enabled);
+        return ResponseEntity.ok(ApiResponse.ok(
+                result ? "Schedule time reminder enabled" : "Schedule time reminder disabled",
+                Map.of("scheduleId", scheduleId, "enabled", result)
         ));
     }
 

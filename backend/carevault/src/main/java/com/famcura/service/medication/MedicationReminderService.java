@@ -250,6 +250,69 @@ public class MedicationReminderService {
         return active.stream().map(this::toDto).toList();
     }
 
+    @Transactional
+    public List<ReminderResponse> getUpcomingReminders(Long userId) {
+        Instant now = Instant.now();
+        syncForUser(userId, now);
+        List<MedicationReminder> upcoming = reminderRepository.findUpcomingForUser(
+                userId, ACTIVE_REMINDER_STATUSES, now
+        );
+        return upcoming.stream().map(this::toDto).toList();
+    }
+
+    @Transactional
+    public ReminderResponse toggleReminder(Long userId, Long reminderId, boolean enabled) {
+        MedicationReminder reminder = reminderRepository.findByIdAndUserId(reminderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reminder not found"));
+        if (enabled) {
+            if (reminder.getStatus() == ReminderStatus.DISABLED || reminder.getStatus() == ReminderStatus.DISMISSED) {
+                reminder.setStatus(ReminderStatus.PENDING);
+                reminder.setAcknowledgedAt(null);
+            }
+        } else if (ACTIVE_REMINDER_STATUSES.contains(reminder.getStatus())) {
+            reminder.setStatus(ReminderStatus.DISABLED);
+        }
+        return toDto(reminderRepository.save(reminder));
+    }
+
+    @Transactional
+    public boolean toggleMedicationReminders(Long userId, Long medicationId, boolean enabled) {
+        Medication med = medicationRepository.findByIdAndUserId(medicationId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Medication not found"));
+        med.setRemindersEnabled(enabled);
+        medicationRepository.save(med);
+        if (enabled) {
+            syncForUser(userId, Instant.now());
+        } else {
+            cancelFutureRemindersForMedication(medicationId);
+        }
+        return enabled;
+    }
+
+    @Transactional
+    public boolean toggleScheduleSlot(Long userId, Long scheduleId, boolean enabled) {
+        MedicationSchedule slot = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new ResourceNotFoundException("Schedule slot not found"));
+        Medication med = slot.getMedication();
+        if (!med.getUser().getId().equals(userId)) {
+            throw new ResourceNotFoundException("Schedule slot not found");
+        }
+        slot.setEnabled(enabled);
+        scheduleRepository.save(slot);
+        if (enabled) {
+            syncForUser(userId, Instant.now());
+        } else {
+            List<MedicationReminder> reminders = reminderRepository.findAllByScheduleIdAndStatusIn(
+                    scheduleId, ACTIVE_REMINDER_STATUSES
+            );
+            for (MedicationReminder r : reminders) {
+                r.setStatus(ReminderStatus.DISABLED);
+            }
+            reminderRepository.saveAll(reminders);
+        }
+        return enabled;
+    }
+
     @Transactional(readOnly = true)
     public List<ReminderResponse> getReminderHistory(Long userId) {
         return reminderRepository.findTop100ByUserIdOrderByScheduledForUtcDesc(userId)
@@ -490,6 +553,7 @@ public class MedicationReminderService {
                 patientName(med),
                 r.getReminderType(),
                 r.getStatus(),
+                dose.getStatus(),
                 r.getScheduledForUtc(),
                 dose.getScheduledDate(),
                 dose.getScheduledTime(),
