@@ -49,7 +49,7 @@ class AuthControllerTest {
     @Test
     void registerReturnsCreatedOnValidRequest() throws Exception {
         UserSummaryDto summary = new UserSummaryDto(
-                1L, "Asha Rao", "asha@example.com", null, "USER", false, Instant.now()
+                1L, "Asha Rao", "asha@example.com", null, null, "USER", false, Instant.now()
         );
         when(authService.register(any()))
                 .thenReturn(AuthResponse.bearer("access-jwt", "refresh-opaque", 900, summary));
@@ -107,7 +107,7 @@ class AuthControllerTest {
         user.setId(7L);
         CustomUserDetails principal = new CustomUserDetails(user);
         UserSummaryDto summary = new UserSummaryDto(
-                7L, "Asha Rao", "asha@example.com", null, "USER", false, Instant.now()
+                7L, "Asha Rao", "asha@example.com", null, null, "USER", false, Instant.now()
         );
 
         when(jwtService.extractEmail("valid.jwt")).thenReturn("asha@example.com");

@@ -37,10 +37,84 @@
     if (typeof url !== "string") return "";
     const trimmed = url.trim();
     if (!trimmed) return "";
-    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) {
+    if (
+      /^https?:\/\//i.test(trimmed) ||
+      trimmed.startsWith("/") ||
+      /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)
+    ) {
       return trimmed;
     }
     return "";
+  }
+
+  /**
+   * Validates, center-crops, and compresses a user-selected image file into a
+   * crisp 256x256 JPEG data URL (~15-35 KB) safe for database storage.
+   */
+  function compressAvatarFile(file, options) {
+    const opts = options || {};
+    const targetSize = opts.size || 256;
+    const maxInputBytes = opts.maxInputBytes || 10 * 1024 * 1024;
+    const maxDataUrlLength = opts.maxDataUrlLength || 145000;
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+    return new Promise(function (resolve, reject) {
+      if (!file) {
+        reject(new Error("No file selected."));
+        return;
+      }
+      if (!allowedTypes.has(file.type)) {
+        reject(new Error("Please select a JPEG, PNG, or WebP image."));
+        return;
+      }
+      if (file.size > maxInputBytes) {
+        reject(new Error("Image is too large. Please choose a photo under 10 MB."));
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = function () {
+        reject(new Error("Could not read the selected image file."));
+      };
+      reader.onload = function () {
+        const img = new Image();
+        img.onerror = function () {
+          reject(new Error("The selected file could not be decoded as an image."));
+        };
+        img.onload = function () {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext("2d");
+            // Fill white background so transparent PNGs convert cleanly to JPEG
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, targetSize, targetSize);
+
+            const natW = img.naturalWidth || img.width;
+            const natH = img.naturalHeight || img.height;
+            const side = Math.min(natW, natH);
+            const sx = (natW - side) / 2;
+            const sy = (natH - side) / 2;
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+
+            let dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            if (dataUrl.length > maxDataUrlLength) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.64);
+            }
+            if (dataUrl.length > maxDataUrlLength) {
+              reject(new Error("Compressed image is still too large. Please try another photo."));
+              return;
+            }
+            resolve(dataUrl);
+          } catch (_) {
+            reject(new Error("Could not process this image. Please try another photo."));
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
   }
 
   function getInitials(name) {
@@ -372,7 +446,11 @@
     if (nameEl) nameEl.textContent = user.fullName || "FamCura Member";
     if (emailEl) emailEl.textContent = user.email || "";
     if (avatarWrap) {
-      avatarWrap.outerHTML = renderAvatarHtml(user.fullName || "CV", null, "avatar-sm").replace(
+      avatarWrap.outerHTML = renderAvatarHtml(
+        user.fullName || "FC",
+        user.profileImageUrl || null,
+        "avatar-sm"
+      ).replace(
         "<div ",
         '<div id="sidebarUserAvatar" '
       );
@@ -436,6 +514,7 @@
   window.FamCuraUI = {
     escapeHtml: escapeHtml,
     safeImageUrl: safeImageUrl,
+    compressAvatarFile: compressAvatarFile,
     getInitials: getInitials,
     getAvatarTone: getAvatarTone,
     renderAvatarHtml: renderAvatarHtml,

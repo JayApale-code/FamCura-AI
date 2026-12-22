@@ -16,7 +16,8 @@
     bloodGroup: "ALL",
     sortBy: "PRIMARY",
     editingId: null,
-    viewingId: null
+    viewingId: null,
+    profileImageUrl: null
   };
 
   const els = {};
@@ -56,6 +57,14 @@
     els.submitBtn = document.getElementById("saveMemberBtn");
     els.notesInput = document.getElementById("memberNotes");
     els.notesCounter = document.getElementById("notesCharCounter");
+    els.avatarUploader = document.getElementById("memberAvatarUploader");
+    els.avatarPreview = document.getElementById("memberAvatarPreview");
+    els.uploadPhotoBtn = document.getElementById("memberUploadPhotoBtn");
+    els.removePhotoBtn = document.getElementById("memberRemovePhotoBtn");
+    els.photoFileInput = document.getElementById("memberPhotoFileInput");
+    els.toggleUrlBtn = document.getElementById("toggleMemberImageUrlBtn");
+    els.imageUrlRow = document.getElementById("memberImageUrlRow");
+    els.imageUrlInput = document.getElementById("memberImageUrl");
 
     els.viewModal = document.getElementById("memberViewModal");
     els.viewBody = document.getElementById("memberViewBody");
@@ -340,8 +349,47 @@
     els.notesCounter.textContent = els.notesInput.value.length + " / 1000";
   }
 
+  function renderMemberAvatarPreview() {
+    if (!els.avatarPreview) return;
+    const name = (els.form && els.form.elements.fullName.value) || "FC";
+    els.avatarPreview.innerHTML = UI.renderAvatarHtml(name, state.profileImageUrl, "avatar-lg");
+    if (els.removePhotoBtn) {
+      els.removePhotoBtn.classList.toggle("hidden", !state.profileImageUrl);
+    }
+  }
+
+  async function processMemberPhotoFile(file) {
+    if (!file) return;
+    UI.clearFieldErrors(els.form);
+    if (els.uploadPhotoBtn) {
+      UI.setButtonLoading(els.uploadPhotoBtn, true, "Optimizing...");
+    }
+    try {
+      const dataUrl = await UI.compressAvatarFile(file);
+      state.profileImageUrl = dataUrl;
+      if (els.imageUrlInput) els.imageUrlInput.value = "";
+      if (els.imageUrlRow) els.imageUrlRow.classList.add("hidden");
+      renderMemberAvatarPreview();
+      UI.toast({
+        type: "info",
+        title: "Photo ready",
+        message: "Click Save/Add Member to store this photo on the profile."
+      });
+    } catch (err) {
+      UI.toast({
+        type: "error",
+        title: "Could not use photo",
+        message: err.message || "Please choose a JPEG, PNG, or WebP image."
+      });
+    } finally {
+      if (els.uploadPhotoBtn) UI.setButtonLoading(els.uploadPhotoBtn, false);
+      if (els.photoFileInput) els.photoFileInput.value = "";
+    }
+  }
+
   function openCreateModal() {
     state.editingId = null;
+    state.profileImageUrl = null;
     els.form.reset();
     UI.clearFieldErrors(els.form);
     els.formModalTitle.textContent = "Add Family Member";
@@ -349,6 +397,8 @@
     els.submitBtn.innerHTML = ICONS.plus + "<span>Add Member</span>";
     els.form.elements.bloodGroup.value = "UNKNOWN";
     els.form.elements.primaryMember.checked = state.members.length === 0;
+    if (els.imageUrlRow) els.imageUrlRow.classList.add("hidden");
+    renderMemberAvatarPreview();
     updateNotesCounter();
     UI.openModal(els.formModal, els.addBtn);
   }
@@ -356,6 +406,7 @@
   function openEditModal(member) {
     if (!member) return;
     state.editingId = member.id;
+    state.profileImageUrl = member.profileImageUrl || null;
     els.form.reset();
     UI.clearFieldErrors(els.form);
     els.formModalTitle.textContent = "Edit Family Member";
@@ -369,9 +420,14 @@
     els.form.elements.bloodGroup.value = member.bloodGroup || "UNKNOWN";
     els.form.elements.phoneNumber.value = member.phoneNumber || "";
     els.form.elements.email.value = member.email || "";
-    els.form.elements.profileImageUrl.value = member.profileImageUrl || "";
+    const isRemoteUrl = Boolean(
+      member.profileImageUrl && !member.profileImageUrl.startsWith("data:image/")
+    );
+    els.form.elements.profileImageUrl.value = isRemoteUrl ? member.profileImageUrl : "";
+    if (els.imageUrlRow) els.imageUrlRow.classList.toggle("hidden", !isRemoteUrl);
     els.form.elements.notes.value = member.notes || "";
     els.form.elements.primaryMember.checked = Boolean(member.primaryMember);
+    renderMemberAvatarPreview();
     updateNotesCounter();
 
     UI.openModal(els.formModal);
@@ -428,7 +484,7 @@
       bloodGroup: f.bloodGroup.value || "UNKNOWN",
       phoneNumber: toNull(f.phoneNumber.value),
       email: toNull(f.email.value),
-      profileImageUrl: toNull(f.profileImageUrl.value),
+      profileImageUrl: state.profileImageUrl || toNull(f.profileImageUrl.value),
       notes: toNull(f.notes.value),
       primaryMember: Boolean(f.primaryMember.checked)
     };
@@ -453,8 +509,13 @@
     if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
       errors.email = "Please enter a valid email address.";
     }
-    if (payload.profileImageUrl && !/^(https?:\/\/|\/).+$/.test(payload.profileImageUrl)) {
-      errors.profileImageUrl = "Image URL must start with http://, https://, or /.";
+    if (
+      payload.profileImageUrl &&
+      !/^(https?:\/\/|\/).+$|^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(
+        payload.profileImageUrl
+      )
+    ) {
+      errors.profileImageUrl = "Use a JPEG, PNG, or WebP upload or an http(s)/relative URL.";
     }
     if (payload.phoneNumber && payload.phoneNumber.length > 30) {
       errors.phoneNumber = "Phone number must not exceed 30 characters.";
@@ -661,6 +722,70 @@
 
     if (els.notesInput) {
       els.notesInput.addEventListener("input", updateNotesCounter);
+    }
+
+    if (els.form && els.form.elements.fullName) {
+      els.form.elements.fullName.addEventListener("input", function () {
+        if (!state.profileImageUrl) renderMemberAvatarPreview();
+      });
+    }
+
+    if (els.uploadPhotoBtn && els.photoFileInput) {
+      els.uploadPhotoBtn.addEventListener("click", function () {
+        els.photoFileInput.click();
+      });
+      if (els.avatarPreview) {
+        els.avatarPreview.addEventListener("click", function () {
+          els.photoFileInput.click();
+        });
+      }
+      els.photoFileInput.addEventListener("change", function () {
+        if (els.photoFileInput.files && els.photoFileInput.files[0]) {
+          processMemberPhotoFile(els.photoFileInput.files[0]);
+        }
+      });
+    }
+
+    if (els.removePhotoBtn) {
+      els.removePhotoBtn.addEventListener("click", function () {
+        state.profileImageUrl = null;
+        if (els.imageUrlInput) els.imageUrlInput.value = "";
+        if (els.photoFileInput) els.photoFileInput.value = "";
+        renderMemberAvatarPreview();
+      });
+    }
+
+    if (els.toggleUrlBtn && els.imageUrlRow) {
+      els.toggleUrlBtn.addEventListener("click", function () {
+        els.imageUrlRow.classList.toggle("hidden");
+        if (!els.imageUrlRow.classList.contains("hidden") && els.imageUrlInput) {
+          els.imageUrlInput.focus();
+        }
+      });
+    }
+
+    if (els.imageUrlInput) {
+      els.imageUrlInput.addEventListener("input", function () {
+        const val = (els.imageUrlInput.value || "").trim();
+        state.profileImageUrl = val || null;
+        renderMemberAvatarPreview();
+      });
+    }
+
+    if (els.avatarUploader) {
+      els.avatarUploader.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        els.avatarUploader.classList.add("is-dragover");
+      });
+      els.avatarUploader.addEventListener("dragleave", function () {
+        els.avatarUploader.classList.remove("is-dragover");
+      });
+      els.avatarUploader.addEventListener("drop", function (event) {
+        event.preventDefault();
+        els.avatarUploader.classList.remove("is-dragover");
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        if (file) processMemberPhotoFile(file);
+      });
     }
 
     if (els.searchInput) {

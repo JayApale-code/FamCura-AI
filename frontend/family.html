@@ -353,8 +353,23 @@
             </div>
 
             <div class="form-group span-2">
-              <label for="memberImageUrl" class="form-label">Profile Image URL</label>
-              <input type="url" id="memberImageUrl" name="profileImageUrl" class="form-control" maxlength="500" placeholder="https://... or /assets/avatar.png (optional)" />
+              <label class="form-label">Profile Photo</label>
+              <div class="avatar-uploader" id="memberAvatarUploader">
+                <div class="avatar-upload-preview" id="memberAvatarPreview" title="Click to choose a photo"></div>
+                <div class="avatar-upload-meta">
+                  <div class="avatar-upload-title">Upload a photo for this profile</div>
+                  <div class="avatar-upload-hint">JPEG, PNG, or WebP · automatically cropped &amp; optimized to 256×256</div>
+                  <div class="avatar-upload-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="memberUploadPhotoBtn">Upload Photo</button>
+                    <button type="button" class="btn btn-danger-outline btn-sm hidden" id="memberRemovePhotoBtn">Remove</button>
+                  </div>
+                  <button type="button" class="toggle-url-link" id="toggleMemberImageUrlBtn">Or paste an image URL instead</button>
+                </div>
+                <input type="file" id="memberPhotoFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+              </div>
+              <div class="hidden" id="memberImageUrlRow" style="margin-top:8px;">
+                <input type="url" id="memberImageUrl" name="profileImageUrl" class="form-control" maxlength="500" placeholder="https://... or /assets/avatar.png" />
+              </div>
               <div class="form-error" data-error-for="profileImageUrl"></div>
             </div>
 

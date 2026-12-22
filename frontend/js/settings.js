@@ -12,6 +12,7 @@
 
   const state = {
     profile: null,
+    profileImageUrl: null,
     preferences: null,
     saveChain: Promise.resolve()
   };
@@ -31,6 +32,9 @@
 
     els.profileForm = document.getElementById("profileForm");
     els.profileAvatarSlot = document.getElementById("profileAvatarSlot");
+    els.profileUploadPhotoBtn = document.getElementById("profileUploadPhotoBtn");
+    els.profileRemovePhotoBtn = document.getElementById("profileRemovePhotoBtn");
+    els.profilePhotoFileInput = document.getElementById("profilePhotoFileInput");
     els.profileBannerName = document.getElementById("profileBannerName");
     els.profileBannerEmail = document.getElementById("profileBannerEmail");
     els.profileRoleBadge = document.getElementById("profileRoleBadge");
@@ -121,11 +125,19 @@
   function populateProfile(profile) {
     if (!profile) return;
     state.profile = profile;
+    state.profileImageUrl = profile.profileImageUrl || null;
     API.setCachedUser(profile);
     UI.updateSidebarUser(profile);
 
     if (els.profileAvatarSlot) {
-      els.profileAvatarSlot.innerHTML = UI.renderAvatarHtml(profile.fullName || "CV", null, "avatar-lg");
+      els.profileAvatarSlot.innerHTML = UI.renderAvatarHtml(
+        profile.fullName || "FC",
+        state.profileImageUrl,
+        "avatar-lg"
+      );
+    }
+    if (els.profileRemovePhotoBtn) {
+      els.profileRemovePhotoBtn.classList.toggle("hidden", !state.profileImageUrl);
     }
     if (els.profileBannerName) els.profileBannerName.textContent = profile.fullName || "FamCura User";
     if (els.profileBannerEmail) els.profileBannerEmail.textContent = profile.email || "";
@@ -247,7 +259,8 @@
     try {
       const res = await API.settings.updateProfile({
         fullName: fullName,
-        phoneNumber: phoneRaw ? phoneRaw : null
+        phoneNumber: phoneRaw ? phoneRaw : null,
+        profileImageUrl: state.profileImageUrl
       });
       populateProfile(res.data.profile);
       setStatus(els.profileSaveStatus, "saved", "All changes saved");
@@ -331,6 +344,77 @@
   function bindEvents() {
     if (els.profileForm) {
       els.profileForm.addEventListener("submit", handleProfileSubmit);
+    }
+
+    if (els.profileUploadPhotoBtn && els.profilePhotoFileInput) {
+      els.profileUploadPhotoBtn.addEventListener("click", function () {
+        els.profilePhotoFileInput.click();
+      });
+      els.profilePhotoFileInput.addEventListener("change", async function () {
+        const file = els.profilePhotoFileInput.files && els.profilePhotoFileInput.files[0];
+        if (!file || !state.profile) return;
+
+        UI.setButtonLoading(els.profileUploadPhotoBtn, true, "Uploading...");
+        setStatus(els.profileSaveStatus, "saving", "Saving photo...");
+        const previousImage = state.profileImageUrl;
+        try {
+          const dataUrl = await UI.compressAvatarFile(file);
+          const res = await API.settings.updateProfile({
+            fullName: (els.profileFullName.value || state.profile.fullName || "").trim(),
+            phoneNumber: (els.profilePhone.value || "").trim() || null,
+            profileImageUrl: dataUrl
+          });
+          populateProfile(res.data.profile);
+          setStatus(els.profileSaveStatus, "saved", "Photo updated");
+          UI.toast({
+            type: "success",
+            title: "Profile photo updated",
+            message: "Your new photo is saved and visible across FamCura."
+          });
+        } catch (err) {
+          state.profileImageUrl = previousImage;
+          setStatus(els.profileSaveStatus, "error", "Photo upload failed");
+          UI.toast({
+            type: "error",
+            title: "Upload failed",
+            message: err.message || "Could not save your profile photo."
+          });
+        } finally {
+          UI.setButtonLoading(els.profileUploadPhotoBtn, false);
+          els.profilePhotoFileInput.value = "";
+        }
+      });
+    }
+
+    if (els.profileRemovePhotoBtn) {
+      els.profileRemovePhotoBtn.addEventListener("click", async function () {
+        if (!state.profile || !state.profileImageUrl) return;
+        UI.setButtonLoading(els.profileRemovePhotoBtn, true, "Removing...");
+        setStatus(els.profileSaveStatus, "saving", "Removing photo...");
+        try {
+          const res = await API.settings.updateProfile({
+            fullName: (els.profileFullName.value || state.profile.fullName || "").trim(),
+            phoneNumber: (els.profilePhone.value || "").trim() || null,
+            profileImageUrl: null
+          });
+          populateProfile(res.data.profile);
+          setStatus(els.profileSaveStatus, "saved", "Photo removed");
+          UI.toast({
+            type: "success",
+            title: "Photo removed",
+            message: "Reverted to your initials avatar."
+          });
+        } catch (err) {
+          setStatus(els.profileSaveStatus, "error", "Could not remove photo");
+          UI.toast({
+            type: "error",
+            title: "Action failed",
+            message: err.message || "Please try again."
+          });
+        } finally {
+          UI.setButtonLoading(els.profileRemovePhotoBtn, false);
+        }
+      });
     }
 
     const switchMeta = {

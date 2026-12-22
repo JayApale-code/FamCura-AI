@@ -909,6 +909,94 @@ button:disabled {
   border: 1px solid var(--border-default);
 }
 
+/* Reusable Profile Photo Uploader */
+.avatar-uploader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--border-default);
+  background-color: var(--bg-surface-alt);
+  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.avatar-uploader.is-dragover {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-primary-soft);
+}
+
+.avatar-upload-preview {
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  border-radius: 16px;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.avatar-upload-preview:hover {
+  transform: scale(1.03);
+}
+
+.avatar-upload-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.avatar-upload-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.avatar-upload-hint {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+}
+
+.avatar-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.profile-avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.toggle-url-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-top: 6px;
+  align-self: flex-start;
+}
+
+.toggle-url-link:hover {
+  color: var(--accent-primary-hover);
+}
+
+@media (max-width: 560px) {
+  .avatar-uploader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 .badge {
   display: inline-flex;
   align-items: center;

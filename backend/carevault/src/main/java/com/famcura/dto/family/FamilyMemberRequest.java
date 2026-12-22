@@ -40,10 +40,10 @@ public record FamilyMemberRequest(
         @Size(max = 180, message = "Email must not exceed 180 characters")
         String email,
 
-        @Size(max = 500, message = "Profile image URL must not exceed 500 characters")
+        @Size(max = 150000, message = "Profile image is too large. Please upload a smaller image.")
         @Pattern(
-                regexp = "^$|^(https?://|/).+$",
-                message = "Profile image URL must start with http://, https://, or /"
+                regexp = "^$|^(https?://|/).+$|^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$",
+                message = "Profile image must be a JPEG, PNG, or WebP upload or an http(s)/relative URL"
         )
         String profileImageUrl,
 

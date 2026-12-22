@@ -12,6 +12,7 @@ public record UserSummaryDto(
         String fullName,
         String email,
         String phoneNumber,
+        String profileImageUrl,
         String role,
         boolean emailVerified,
         Instant createdAt
@@ -22,6 +23,7 @@ public record UserSummaryDto(
                 user.getFullName(),
                 user.getEmail(),
                 user.getPhoneNumber(),
+                user.getProfileImageUrl(),
                 user.getRole().name(),
                 user.isEmailVerified(),
                 user.getCreatedAt()

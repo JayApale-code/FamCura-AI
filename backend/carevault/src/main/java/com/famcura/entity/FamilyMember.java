@@ -69,7 +69,7 @@ public class FamilyMember extends BaseEntity {
     @Column(name = "email", length = 180)
     private String email;
 
-    @Column(name = "profile_image_url", length = 500)
+    @Column(name = "profile_image_url", columnDefinition = "MEDIUMTEXT")
     private String profileImageUrl;
 
     @Column(name = "notes", length = 1000)

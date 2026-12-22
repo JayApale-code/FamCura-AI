@@ -219,10 +219,17 @@
               <form id="profileForm" novalidate>
                 <div class="settings-card-body">
                   <div class="profile-summary-banner">
-                    <div id="profileAvatarSlot"></div>
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                      <div id="profileAvatarSlot"></div>
+                    </div>
                     <div class="profile-summary-meta">
                       <div class="profile-summary-name" id="profileBannerName">—</div>
                       <div class="profile-summary-email" id="profileBannerEmail">—</div>
+                      <div class="profile-avatar-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" id="profileUploadPhotoBtn">Upload Photo</button>
+                        <button type="button" class="btn btn-danger-outline btn-sm hidden" id="profileRemovePhotoBtn">Remove</button>
+                        <input type="file" id="profilePhotoFileInput" accept="image/jpeg,image/png,image/webp" class="hidden" />
+                      </div>
                     </div>
                     <div class="profile-summary-badges">
                       <span class="badge badge-primary" id="profileRoleBadge">User</span>

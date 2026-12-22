@@ -372,4 +372,38 @@ class FamilyMemberControllerTest {
 
         verify(familyMemberService).create(eq(AUTH_USER_ID), any(FamilyMemberRequest.class));
     }
+
+    @Test
+    void createAcceptsBase64RasterPhotoAndRejectsSvgDataUrl() throws Exception {
+        mockAuthenticatedUser();
+        String validDataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB";
+        when(familyMemberService.create(eq(AUTH_USER_ID), any(FamilyMemberRequest.class)))
+                .thenReturn(sampleResponse(106L, "Anita Rao", Relationship.MOTHER, false));
+
+        mockMvc.perform(post("/api/v1/family-members")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Anita Rao",
+                                  "relationship": "MOTHER",
+                                  "profileImageUrl": "%s"
+                                }
+                                """.formatted(validDataUrl)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true));
+
+        mockMvc.perform(post("/api/v1/family-members")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Anita Rao",
+                                  "relationship": "MOTHER",
+                                  "profileImageUrl": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.profileImageUrl").exists());
+    }
 }

@@ -86,7 +86,7 @@ class UserSettingsControllerTest {
             boolean analyticsOptIn
     ) {
         return new UserSettingsResponse(
-                new UserSummaryDto(AUTH_USER_ID, fullName, AUTH_EMAIL, phoneNumber, "USER", false, Instant.now()),
+                new UserSummaryDto(AUTH_USER_ID, fullName, AUTH_EMAIL, phoneNumber, null, "USER", false, Instant.now()),
                 new UserSettingsResponse.NotificationPreferences(
                         emailNotifications,
                         medicationReminders,
@@ -411,5 +411,44 @@ class UserSettingsControllerTest {
 
         verify(userSettingsService).updateProfile(eq(AUTH_USER_ID), any(UpdateProfileRequest.class));
         verify(userSettingsService).updatePreferences(eq(AUTH_USER_ID), any(UpdatePreferencesRequest.class));
+    }
+
+    @Test
+    void updateProfileAcceptsValidRasterDataUrlAndRejectsSvg() throws Exception {
+        mockAuthenticatedUser();
+        String validDataUrl = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/";
+        UserSettingsResponse updated = new UserSettingsResponse(
+                new UserSummaryDto(AUTH_USER_ID, "Vikram Singh", AUTH_EMAIL, "9876543210", validDataUrl, "USER", false, Instant.now()),
+                new UserSettingsResponse.NotificationPreferences(true, true, true),
+                ThemePreference.SYSTEM,
+                new UserSettingsResponse.PrivacyPreferences(true, false, false)
+        );
+        when(userSettingsService.updateProfile(eq(AUTH_USER_ID), any(UpdateProfileRequest.class)))
+                .thenReturn(updated);
+
+        mockMvc.perform(put("/api/v1/settings/profile")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Vikram Singh",
+                                  "phoneNumber": "9876543210",
+                                  "profileImageUrl": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.profile.profileImageUrl").value(validDataUrl));
+
+        mockMvc.perform(put("/api/v1/settings/profile")
+                        .header("Authorization", "Bearer " + VALID_JWT)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "Vikram Singh",
+                                  "profileImageUrl": "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4="
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.profileImageUrl").exists());
     }
 }

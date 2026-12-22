@@ -44,6 +44,7 @@ public class UserSettingsService {
         User user = findUser(currentUserId);
         user.setFullName(request.fullName().trim());
         user.setPhoneNumber(StringUtils.hasText(request.phoneNumber()) ? request.phoneNumber().trim() : null);
+        user.setProfileImageUrl(StringUtils.hasText(request.profileImageUrl()) ? request.profileImageUrl().trim() : null);
         User savedUser = userRepository.save(user);
 
         UserSettings settings = getOrCreateSettings(savedUser);

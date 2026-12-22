@@ -44,6 +44,9 @@ public class User extends BaseEntity {
     @Column(name = "phone_number", length = 30)
     private String phoneNumber;
 
+    @Column(name = "profile_image_url", columnDefinition = "MEDIUMTEXT")
+    private String profileImageUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
     @Builder.Default
