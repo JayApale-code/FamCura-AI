@@ -37,12 +37,11 @@ services:
       - key: STORAGE_LOCAL_DIR
         value: /app/uploads
 
-  # 2. Frontend Static Site (HTML/CSS/JS)
+  # 2. Frontend Static Site (HTML/CSS/JS — always free, no `plan` field allowed)
   - type: web
     name: famcura-web
     runtime: static
     staticPublishPath: frontend
-    plan: free
     autoDeploy: true
     headers:
       - path: /*
