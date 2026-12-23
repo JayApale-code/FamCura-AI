@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Emergency Health Card — FamCura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-bg: #fef2f2;
+      --teal: #0f766e;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .sos-shell {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .sos-banner {
+      background: var(--red);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sos-banner-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .sos-banner-sub {
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+    .sos-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .sos-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .sos-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sos-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #ccfbf1;
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sos-name {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .sos-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sos-blood {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .sos-section {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .sos-section.is-alert {
+      background: var(--red-bg);
+      border-color: rgba(220, 38, 38, 0.25);
+    }
+    .sos-section-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .sos-section.is-alert .sos-section-title {
+      color: var(--red-dark);
+    }
+    .sos-call-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sos-call-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .sos-call-btn.is-red {
+      background: var(--red);
+    }
+    .sos-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+    .sos-list li {
+      margin-bottom: 4px;
+    }
+    .sos-footer {
+      margin-top: 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sos-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .sos-print-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .sos-state {
+      text-align: center;
+      padding: 36px 18px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sos-card { box-shadow: none; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sos-shell">
+    <div class="sos-banner">
+      <div>
+        <div class="sos-banner-title">Emergency Health Card</div>
+        <div class="sos-banner-sub">FamCura AI · Read-Only SOS Snapshot</div>
+      </div>
+      <div style="font-size:0.78rem;font-weight:700;opacity:0.95;">No Login Required</div>
+    </div>
+    <main class="sos-card" id="sosContent">
+      <div class="sos-state" style="color:var(--muted);">Loading emergency health card...</div>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const container = document.getElementById("sosContent");
+      const params = new URLSearchParams(window.location.search);
+      const token = (params.get("t") || "").trim();
+
+      function esc(str) {
+        return String(str === null || str === undefined ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function initials(name) {
+        return String(name || "FC")
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map(function (p) { return p.charAt(0).toUpperCase(); })
+          .join("");
+      }
+
+      function showState(title, message) {
+        container.innerHTML =
+          '<div class="sos-state">' +
+            '<h1 style="margin:0 0 8px;font-size:1.25rem;">' + esc(title) + "</h1>" +
+            '<p style="margin:0;color:var(--muted);font-size:0.92rem;">' + esc(message) + "</p>" +
+          "</div>";
+      }
+
+      if (!token) {
+        showState("Invalid Emergency Card Link", "This link is missing its emergency card token.");
+        return;
+      }
+
+      window.FamCuraAPI.emergency.getPublic(token)
+        .then(function (res) {
+          const d = res && res.data;
+          if (!d) {
+            showState("Card Unavailable", "This emergency health card could not be found or has been revoked.");
+            return;
+          }
+
+          const avatarHtml = d.profileImageUrl
+            ? '<img src="' + esc(d.profileImageUrl) + '" alt="' + esc(d.fullName) + '" class="sos-avatar" />'
+            : '<div class="sos-avatar">' + esc(initials(d.fullName)) + "</div>";
+
+          const metaBits = [d.relationship];
+          if (d.age !== null && d.age !== undefined) metaBits.push(d.age + " yrs");
+          if (d.gender) metaBits.push(d.gender.replace(/_/g, " "));
+
+          let callButtons = "";
+          if (d.emergencyContactPhone) {
+            const label = d.emergencyContactName ? "Call " + d.emergencyContactName : "Call Emergency Contact";
+            callButtons += '<a class="sos-call-btn is-red" href="tel:' + esc(d.emergencyContactPhone) + '">' + esc(label) + " (" + esc(d.emergencyContactPhone) + ")</a>";
+          }
+          if (d.memberPhone) {
+            callButtons += '<a class="sos-call-btn" href="tel:' + esc(d.memberPhone) + '">Call Patient (' + esc(d.memberPhone) + ")</a>";
+          }
+
+          const contactSection = d.emergencyContactPhone || d.emergencyContactName
+            ? '<div class="sos-section is-alert">' +
+                '<div class="sos-section-title">Emergency Contact</div>' +
+                '<div style="font-weight:700;">' + esc([d.emergencyContactName, d.emergencyContactRelation].filter(Boolean).join(" · ") || "Emergency Contact") + "</div>" +
+                (callButtons ? '<div class="sos-call-row">' + callButtons + "</div>" : "") +
+              "</div>"
+            : (callButtons
+              ? '<div class="sos-section"><div class="sos-section-title">Quick Call</div><div class="sos-call-row">' + callButtons + "</div></div>"
+              : "");
+
+          const notesSection = d.allergyAndHealthNotes
+            ? '<div class="sos-section is-alert">' +
+                '<div class="sos-section-title">Allergies &amp; Critical Health Notes</div>' +
+                '<div style="white-space:pre-wrap;font-size:0.92rem;">' + esc(d.allergyAndHealthNotes) + "</div>" +
+              "</div>"
+            : "";
+
+          const medsSection = Array.isArray(d.activeMedications) && d.activeMedications.length > 0
+            ? '<div class="sos-section">' +
+                '<div class="sos-section-title">Active Medications</div>' +
+                '<ul class="sos-list">' +
+                  d.activeMedications.map(function (m) {
+                    const text = [m.name, m.strength, m.dosage ? "— " + m.dosage : "", m.mealInstruction ? "(" + m.mealInstruction.replace(/_/g, " ") + ")" : ""].filter(Boolean).join(" ");
+                    return "<li>" + esc(text) + "</li>";
+                  }).join("") +
+                "</ul>" +
+              "</div>"
+            : "";
+
+          const vitalsSection = Array.isArray(d.latestVitals) && d.latestVitals.length > 0
+            ? '<div class="sos-section">' +
+                '<div class="sos-section-title">Latest Recorded Vitals</div>' +
+                '<ul class="sos-list">' +
+                  d.latestVitals.map(function (v) {
+                    return "<li><strong>" + esc(v.label) + ":</strong> " + esc([v.value, v.unit].filter(Boolean).join(" ")) + (v.recordedDate ? " (" + esc(v.recordedDate) + ")" : "") + "</li>";
+                  }).join("") +
+                "</ul>" +
+              "</div>"
+            : "";
+
+          const doctorsSection = Array.isArray(d.doctorContacts) && d.doctorContacts.length > 0
+            ? '<div class="sos-section">' +
+                '<div class="sos-section-title">Doctor Contacts</div>' +
+                '<ul class="sos-list">' +
+                  d.doctorContacts.map(function (doc) {
+                    const info = [doc.doctorName, doc.specialty, doc.facilityName].filter(Boolean).join(" · ");
+                    const phoneLink = doc.phone ? ' — <a href="tel:' + esc(doc.phone) + '" style="color:var(--teal);font-weight:700;">' + esc(doc.phone) + "</a>" : "";
+                    return "<li>" + esc(info) + phoneLink + "</li>";
+                  }).join("") +
+                "</ul>" +
+              "</div>"
+            : "";
+
+          container.innerHTML =
+            '<div class="sos-hero">' +
+              '<div class="sos-identity">' +
+                avatarHtml +
+                "<div>" +
+                  '<h1 class="sos-name">' + esc(d.fullName) + "</h1>" +
+                  '<div class="sos-meta">' + esc(metaBits.filter(Boolean).join(" · ")) + "</div>" +
+                "</div>" +
+              "</div>" +
+              '<div class="sos-blood">Blood: ' + esc(d.bloodGroupLabel || "Unknown") + "</div>" +
+            "</div>" +
+            contactSection +
+            notesSection +
+            medsSection +
+            vitalsSection +
+            doctorsSection +
+            '<div class="sos-actions no-print">' +
+              '<button type="button" class="sos-print-btn" onclick="window.print()">Print Emergency Card</button>' +
+            "</div>" +
+            '<div class="sos-footer">' +
+              esc(d.disclaimer || "Read-only emergency snapshot shared by the patient/family account holder. Private Medical Vault documents remain locked.") +
+            "</div>";
+        })
+        .catch(function (err) {
+          showState(
+            "Emergency Card Unavailable",
+            (err && err.message) || "This emergency QR link has been revoked, regenerated, or does not exist."
+          );
+        });
+    })();
+  </script>
+</body>
+</html>

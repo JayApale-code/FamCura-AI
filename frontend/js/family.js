@@ -11,12 +11,15 @@
 
   const state = {
     members: [],
+    qrMap: {},
     search: "",
     relationship: "ALL",
     bloodGroup: "ALL",
     sortBy: "PRIMARY",
     editingId: null,
     viewingId: null,
+    emergencyMemberId: null,
+    emergencyDetail: null,
     profileImageUrl: null
   };
 
@@ -70,6 +73,22 @@
     els.viewBody = document.getElementById("memberViewBody");
     els.viewEditBtn = document.getElementById("viewEditMemberBtn");
     els.viewDeleteBtn = document.getElementById("viewDeleteMemberBtn");
+
+    els.emergModal = document.getElementById("emergencyCardModal");
+    els.emergTitle = document.getElementById("emergencyCardModalTitle");
+    els.emergBody = document.getElementById("emergencyCardBody");
+    els.emergToggleBtn = document.getElementById("emergToggleBtn");
+    els.emergRegenBtn = document.getElementById("emergRegenerateBtn");
+    els.emergCopyBtn = document.getElementById("emergCopyLinkBtn");
+    els.emergPrintBtn = document.getElementById("emergPrintBtn");
+    els.emergOpenPublicBtn = document.getElementById("emergOpenPublicBtn");
+  }
+
+  function buildEmergencyShareUrl(token) {
+    if (!token) return "";
+    const isHttp = window.location.protocol === "http:" || window.location.protocol === "https:";
+    const origin = isHttp ? window.location.origin : "https://famcura-web.onrender.com";
+    return origin + "/emergency.html?t=" + encodeURIComponent(token);
   }
 
   function renderSkeletons() {
@@ -272,8 +291,38 @@
             "</button>"
           : '<span class="badge badge-green">Default Profile</span>';
 
+        const qrInfo = state.qrMap[m.id];
+        let qrStripHtml = "";
+        if (qrInfo && qrInfo.shareToken && window.FamCuraQR) {
+          const shareUrl = buildEmergencyShareUrl(qrInfo.shareToken);
+          const qrSvg = window.FamCuraQR.toSvg(shareUrl, { size: 52, margin: 2 });
+          const revokedCls = qrInfo.enabled ? "" : " is-revoked";
+          const hintTitle = qrInfo.enabled ? "Emergency QR Card" : "QR Link Revoked";
+          const hintDesc = qrInfo.enabled
+            ? "Tap card for summary &amp; SOS scan"
+            : "Tap card to manage or re-enable";
+          qrStripHtml =
+            '<div class="member-qr-strip">' +
+              '<div class="member-qr-hint">' +
+                "<strong>" + hintTitle + "</strong>" +
+                "<span>" + hintDesc + "</span>" +
+              "</div>" +
+              '<div class="member-qr-wrap' + revokedCls + '" title="Tap card to open Emergency Health Card">' +
+                qrSvg +
+              "</div>" +
+            "</div>";
+        } else {
+          qrStripHtml =
+            '<div class="member-qr-strip">' +
+              '<div class="member-qr-hint">' +
+                "<strong>Emergency Health Card</strong>" +
+                "<span>Tap card to view summary &amp; QR</span>" +
+              "</div>" +
+            "</div>";
+        }
+
         return (
-          '<article class="card card-hover member-card animate-card ' + (m.primaryMember ? "is-primary" : "") + '" style="--stagger-index:' + Math.min(idx, 10) + ';">' +
+          '<article class="card card-hover member-card animate-card ' + (m.primaryMember ? "is-primary" : "") + '" style="--stagger-index:' + Math.min(idx, 10) + ';" data-member-id="' + m.id + '" role="button" tabindex="0" aria-label="Open Emergency Health Card summary for ' + UI.escapeHtml(m.fullName) + '">' +
             '<div class="member-card-header">' +
               '<div class="member-identity">' +
                 UI.renderAvatarHtml(m.fullName, m.profileImageUrl) +
@@ -306,6 +355,8 @@
             "</div>" +
 
             '<p class="member-notes" title="' + UI.escapeHtml(notesText) + '">' + UI.escapeHtml(notesText) + "</p>" +
+
+            qrStripHtml +
 
             '<div class="member-card-footer">' +
               setPrimaryBtn +
@@ -664,8 +715,23 @@
     }
 
     try {
-      const res = await API.family.list();
+      const results = await Promise.all([
+        API.family.list(),
+        API.emergency && typeof API.emergency.listCards === "function"
+          ? API.emergency.listCards().catch(function () { return null; })
+          : Promise.resolve(null)
+      ]);
+      const res = results[0];
+      const qrRes = results[1];
       state.members = Array.isArray(res && res.data) ? res.data : [];
+      state.qrMap = {};
+      if (qrRes && Array.isArray(qrRes.data)) {
+        qrRes.data.forEach(function (card) {
+          if (card && card.familyMemberId !== undefined) {
+            state.qrMap[card.familyMemberId] = card;
+          }
+        });
+      }
       renderMembers();
     } catch (err) {
       if (err && err.status === 401) {
@@ -689,6 +755,306 @@
       if (window.FamCuraLoader) {
         window.FamCuraLoader.hideOverlay();
       }
+    }
+  }
+
+  function updateEmergencyFooter(detail) {
+    if (!detail) return;
+    const url = buildEmergencyShareUrl(detail.shareToken);
+    if (els.emergToggleBtn) {
+      els.emergToggleBtn.textContent = detail.enabled ? "Revoke QR" : "Re-enable QR";
+    }
+    if (els.emergOpenPublicBtn) {
+      els.emergOpenPublicBtn.href = url;
+      els.emergOpenPublicBtn.classList.toggle("hidden", !detail.enabled);
+    }
+  }
+
+  function renderEmergencyModalContent(detail) {
+    if (!detail || !els.emergBody) return;
+    const s = detail.summary || {};
+    const shareUrl = buildEmergencyShareUrl(detail.shareToken);
+    const qrSvg = window.FamCuraQR
+      ? window.FamCuraQR.toSvg(shareUrl, { size: 124, margin: 2 })
+      : "";
+    const statusText = detail.enabled ? "Active SOS QR" : "QR Revoked";
+    const statusColor = detail.enabled ? "#dc2626" : "#64748b";
+    const agePart = s.age !== null && s.age !== undefined ? s.age + " yrs" : "Age not set";
+    const scansText =
+      detail.accessCount > 0
+        ? detail.accessCount + (detail.accessCount === 1 ? " scan" : " scans")
+        : "No scans yet";
+
+    const medsHtml =
+      Array.isArray(s.activeMedications) && s.activeMedications.length > 0
+        ? '<ul class="emerg-list">' +
+            s.activeMedications
+              .map(function (med) {
+                const bits = [med.name];
+                if (med.strength) bits.push(med.strength);
+                if (med.dosage) bits.push("— " + med.dosage);
+                if (med.mealInstruction) bits.push("(" + UI.formatEnumLabel(med.mealInstruction) + ")");
+                return "<li>" + UI.escapeHtml(bits.join(" ")) + "</li>";
+              })
+              .join("") +
+          "</ul>"
+        : '<div style="font-size:0.82rem;color:var(--text-muted);">' +
+            (detail.includeMedications
+              ? "No active medications recorded."
+              : "Hidden by your privacy consent setting.") +
+          "</div>";
+
+    const vitalsHtml =
+      Array.isArray(s.latestVitals) && s.latestVitals.length > 0
+        ? '<ul class="emerg-list">' +
+            s.latestVitals
+              .map(function (v) {
+                const label = v.label || "Vital";
+                const val = [v.value, v.unit].filter(Boolean).join(" ");
+                const dt = v.recordedDate ? " (" + UI.formatDate(v.recordedDate) + ")" : "";
+                return "<li><strong>" + UI.escapeHtml(label) + ":</strong> " + UI.escapeHtml(val + dt) + "</li>";
+              })
+              .join("") +
+          "</ul>"
+        : '<div style="font-size:0.82rem;color:var(--text-muted);">' +
+            (detail.includeVitals
+              ? "No recent vitals recorded."
+              : "Hidden by your privacy consent setting.") +
+          "</div>";
+
+    const doctorsHtml =
+      Array.isArray(s.doctorContacts) && s.doctorContacts.length > 0
+        ? '<ul class="emerg-list">' +
+            s.doctorContacts
+              .map(function (d) {
+                const info = [d.doctorName, d.specialty, d.facilityName].filter(Boolean).join(" · ");
+                const phone = d.phone ? " — " + d.phone : "";
+                return "<li>" + UI.escapeHtml(info + phone) + "</li>";
+              })
+              .join("") +
+          "</ul>"
+        : '<div style="font-size:0.82rem;color:var(--text-muted);">' +
+            (detail.includeDoctorContact
+              ? "No saved doctor contacts yet."
+              : "Hidden by your privacy consent setting.") +
+          "</div>";
+
+    const notesHtml = detail.includeAllergiesNotes
+      ? UI.escapeHtml(s.allergyAndHealthNotes || "No allergies or health notes recorded.")
+      : "Hidden by your privacy consent setting.";
+
+    els.emergBody.innerHTML =
+      '<div class="emerg-modal-hero">' +
+        '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+          UI.renderAvatarHtml(s.fullName || "Member", s.profileImageUrl, "avatar-lg") +
+          '<div style="min-width:0;">' +
+            '<div style="font-size:1.1rem;font-weight:800;color:var(--text-primary);">' + UI.escapeHtml(s.fullName || "") + "</div>" +
+            '<div style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:6px;">' +
+              UI.escapeHtml(UI.formatEnumLabel(s.relationship || "")) + " · " + UI.escapeHtml(agePart) +
+            "</div>" +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+              '<span class="emerg-blood-badge">' + ICONS.drop + " " + UI.escapeHtml(s.bloodGroupLabel || "Unknown") + "</span>" +
+              '<span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">' + UI.escapeHtml(scansText) + "</span>" +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<div class="emerg-qr-panel">' +
+          '<div style="' + (detail.enabled ? "" : "opacity:0.35;filter:grayscale(1);") + '">' + qrSvg + "</div>" +
+          '<div class="emerg-qr-caption" style="color:' + statusColor + ';">' + UI.escapeHtml(statusText) + "</div>" +
+        "</div>" +
+      "</div>" +
+
+      '<div class="emerg-section">' +
+        '<div class="emerg-section-title">Allergies &amp; Health Notes</div>' +
+        '<div style="font-size:0.84rem;color:var(--text-primary);white-space:pre-wrap;line-height:1.45;">' + notesHtml + "</div>" +
+      "</div>" +
+
+      '<div class="emerg-section">' +
+        '<div class="emerg-section-title">Critical Active Medications</div>' +
+        medsHtml +
+      "</div>" +
+
+      '<div class="emerg-section">' +
+        '<div class="emerg-section-title">Latest Vitals</div>' +
+        vitalsHtml +
+      "</div>" +
+
+      '<div class="emerg-section">' +
+        '<div class="emerg-section-title">Doctor Contacts</div>' +
+        doctorsHtml +
+      "</div>" +
+
+      '<form id="emergSettingsForm" class="emerg-section no-print" style="margin-bottom:0;">' +
+        '<div class="emerg-section-title">Emergency Contact &amp; Share Consent</div>' +
+        '<div class="form-grid" style="margin-bottom:10px;">' +
+          '<div class="form-group">' +
+            '<label class="form-label" for="emergContactName">Contact Name</label>' +
+            '<input type="text" id="emergContactName" class="form-control" maxlength="120" value="' + UI.escapeHtml(detail.emergencyContactName || "") + '" placeholder="e.g., Rohan Rao" />' +
+          "</div>" +
+          '<div class="form-group">' +
+            '<label class="form-label" for="emergContactRelation">Relation</label>' +
+            '<input type="text" id="emergContactRelation" class="form-control" maxlength="60" value="' + UI.escapeHtml(detail.emergencyContactRelation || "") + '" placeholder="e.g., Father, Spouse" />' +
+          "</div>" +
+          '<div class="form-group span-2">' +
+            '<label class="form-label" for="emergContactPhone">Emergency Phone Number</label>' +
+            '<input type="tel" id="emergContactPhone" class="form-control" maxlength="40" value="' + UI.escapeHtml(detail.emergencyContactPhone || "") + '" placeholder="+91 98765 43210" />' +
+          "</div>" +
+        "</div>" +
+        '<div class="emerg-consent-grid">' +
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="emergIncNotes" ' + (detail.includeAllergiesNotes ? "checked" : "") + " /> Show allergies &amp; notes</label>" +
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="emergIncMeds" ' + (detail.includeMedications ? "checked" : "") + " /> Show active medications</label>" +
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="emergIncVitals" ' + (detail.includeVitals ? "checked" : "") + " /> Show latest vitals</label>" +
+          '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="emergIncDoctors" ' + (detail.includeDoctorContact ? "checked" : "") + " /> Show doctor contacts</label>" +
+        "</div>" +
+        '<div style="display:flex;justify-content:flex-end;">' +
+          '<button type="submit" class="btn btn-primary btn-sm" id="emergSaveSettingsBtn">Save Card Settings</button>' +
+        "</div>" +
+      "</form>";
+
+    updateEmergencyFooter(detail);
+
+    const form = els.emergBody.querySelector("#emergSettingsForm");
+    if (form) {
+      form.addEventListener("submit", handleEmergencySave);
+    }
+  }
+
+  async function openEmergencyModal(member) {
+    if (!member || !els.emergModal) return;
+    state.emergencyMemberId = member.id;
+    state.emergencyDetail = null;
+    if (els.emergTitle) {
+      els.emergTitle.textContent = member.fullName + " — Emergency Health Card";
+    }
+    if (els.emergBody) {
+      els.emergBody.innerHTML =
+        '<div style="padding:36px 16px;text-align:center;color:var(--text-muted);font-size:0.9rem;">Loading Emergency Health Card summary...</div>';
+    }
+    UI.openModal(els.emergModal);
+
+    try {
+      const res = await API.emergency.getDetail(member.id);
+      const detail = res && res.data;
+      if (!detail) throw new Error("Could not load emergency card details.");
+      state.emergencyDetail = detail;
+      state.qrMap[member.id] = {
+        familyMemberId: member.id,
+        shareToken: detail.shareToken,
+        enabled: detail.enabled,
+        accessCount: detail.accessCount,
+        lastAccessedAt: detail.lastAccessedAt
+      };
+      renderEmergencyModalContent(detail);
+      renderMembers();
+    } catch (err) {
+      if (els.emergBody) {
+        els.emergBody.innerHTML =
+          '<div style="padding:28px 16px;text-align:center;color:var(--text-secondary);">' +
+            UI.escapeHtml((err && err.message) || "Unable to load Emergency Health Card right now.") +
+          "</div>";
+      }
+    }
+  }
+
+  async function handleEmergencySave(event) {
+    event.preventDefault();
+    if (!state.emergencyMemberId) return;
+    const saveBtn = document.getElementById("emergSaveSettingsBtn");
+    if (saveBtn) UI.setButtonLoading(saveBtn, true, "Saving...");
+    try {
+      const payload = {
+        enabled: state.emergencyDetail ? state.emergencyDetail.enabled : true,
+        includeAllergiesNotes: Boolean(document.getElementById("emergIncNotes").checked),
+        includeMedications: Boolean(document.getElementById("emergIncMeds").checked),
+        includeVitals: Boolean(document.getElementById("emergIncVitals").checked),
+        includeDoctorContact: Boolean(document.getElementById("emergIncDoctors").checked),
+        emergencyContactName: (document.getElementById("emergContactName").value || "").trim() || null,
+        emergencyContactRelation: (document.getElementById("emergContactRelation").value || "").trim() || null,
+        emergencyContactPhone: (document.getElementById("emergContactPhone").value || "").trim() || null
+      };
+      const res = await API.emergency.update(state.emergencyMemberId, payload);
+      state.emergencyDetail = res && res.data;
+      renderEmergencyModalContent(state.emergencyDetail);
+      UI.toast({ type: "success", title: "Saved", message: "Emergency card settings updated." });
+    } catch (err) {
+      UI.toast({ type: "error", title: "Save failed", message: (err && err.message) || "Could not update settings." });
+    } finally {
+      if (saveBtn) UI.setButtonLoading(saveBtn, false);
+    }
+  }
+
+  async function handleEmergencyToggle() {
+    if (!state.emergencyMemberId || !state.emergencyDetail) return;
+    const nextEnabled = !state.emergencyDetail.enabled;
+    const actionLabel = nextEnabled ? "Re-enable" : "Revoke";
+    const ok = await UI.confirm({
+      title: actionLabel + " Emergency QR Link?",
+      message: nextEnabled
+        ? "Scanning this QR code will display the consented emergency summary again."
+        : "Anyone scanning the old printed QR code will see a revoked notice until you re-enable it.",
+      confirmText: actionLabel,
+      variant: nextEnabled ? "primary" : "danger"
+    });
+    if (!ok) return;
+
+    try {
+      const res = await API.emergency.toggle(state.emergencyMemberId, nextEnabled);
+      state.emergencyDetail = res && res.data;
+      state.qrMap[state.emergencyMemberId] = {
+        familyMemberId: state.emergencyMemberId,
+        shareToken: state.emergencyDetail.shareToken,
+        enabled: state.emergencyDetail.enabled,
+        accessCount: state.emergencyDetail.accessCount,
+        lastAccessedAt: state.emergencyDetail.lastAccessedAt
+      };
+      renderEmergencyModalContent(state.emergencyDetail);
+      renderMembers();
+      UI.toast({
+        type: "success",
+        title: nextEnabled ? "QR link active" : "QR link revoked",
+        message: nextEnabled ? "The SOS link is now accessible." : "The SOS link has been locked."
+      });
+    } catch (err) {
+      UI.toast({ type: "error", title: "Update failed", message: (err && err.message) || "Could not toggle QR status." });
+    }
+  }
+
+  async function handleEmergencyRegenerate() {
+    if (!state.emergencyMemberId) return;
+    const ok = await UI.confirm({
+      title: "Generate New QR Code?",
+      message: "Your previous QR code and shared link will immediately stop working. Print or share the new QR code afterward.",
+      confirmText: "Regenerate QR",
+      variant: "danger"
+    });
+    if (!ok) return;
+
+    try {
+      const res = await API.emergency.regenerate(state.emergencyMemberId);
+      state.emergencyDetail = res && res.data;
+      state.qrMap[state.emergencyMemberId] = {
+        familyMemberId: state.emergencyMemberId,
+        shareToken: state.emergencyDetail.shareToken,
+        enabled: state.emergencyDetail.enabled,
+        accessCount: state.emergencyDetail.accessCount,
+        lastAccessedAt: state.emergencyDetail.lastAccessedAt
+      };
+      renderEmergencyModalContent(state.emergencyDetail);
+      renderMembers();
+      UI.toast({ type: "success", title: "New QR generated", message: "The old QR link is now invalid." });
+    } catch (err) {
+      UI.toast({ type: "error", title: "Regenerate failed", message: (err && err.message) || "Could not regenerate QR code." });
+    }
+  }
+
+  async function handleEmergencyCopyLink() {
+    if (!state.emergencyDetail || !state.emergencyDetail.shareToken) return;
+    const url = buildEmergencyShareUrl(state.emergencyDetail.shareToken);
+    try {
+      await navigator.clipboard.writeText(url);
+      UI.toast({ type: "success", title: "Link copied", message: "Emergency SOS link copied to clipboard." });
+    } catch (_) {
+      UI.toast({ type: "info", title: "SOS Link", message: url });
     }
   }
 
@@ -837,18 +1203,56 @@
     if (els.grid) {
       els.grid.addEventListener("click", function (event) {
         const btn = event.target.closest("[data-action][data-id]");
-        if (!btn) return;
-        const memberId = Number(btn.dataset.id);
+        if (btn) {
+          const memberId = Number(btn.dataset.id);
+          const member = state.members.find(function (m) {
+            return m.id === memberId;
+          });
+          if (!member) return;
+
+          const action = btn.dataset.action;
+          if (action === "view") openViewModal(member);
+          else if (action === "edit") openEditModal(member);
+          else if (action === "delete") handleDelete(member);
+          else if (action === "primary") handleSetPrimary(member);
+          return;
+        }
+
+        const card = event.target.closest(".member-card[data-member-id]");
+        if (card) {
+          const memberId = Number(card.dataset.memberId);
+          const member = state.members.find(function (m) {
+            return m.id === memberId;
+          });
+          if (member) openEmergencyModal(member);
+        }
+      });
+
+      els.grid.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const card = event.target.closest(".member-card[data-member-id]");
+        if (!card || event.target !== card) return;
+        event.preventDefault();
+        const memberId = Number(card.dataset.memberId);
         const member = state.members.find(function (m) {
           return m.id === memberId;
         });
-        if (!member) return;
+        if (member) openEmergencyModal(member);
+      });
+    }
 
-        const action = btn.dataset.action;
-        if (action === "view") openViewModal(member);
-        else if (action === "edit") openEditModal(member);
-        else if (action === "delete") handleDelete(member);
-        else if (action === "primary") handleSetPrimary(member);
+    if (els.emergToggleBtn) {
+      els.emergToggleBtn.addEventListener("click", handleEmergencyToggle);
+    }
+    if (els.emergRegenBtn) {
+      els.emergRegenBtn.addEventListener("click", handleEmergencyRegenerate);
+    }
+    if (els.emergCopyBtn) {
+      els.emergCopyBtn.addEventListener("click", handleEmergencyCopyLink);
+    }
+    if (els.emergPrintBtn) {
+      els.emergPrintBtn.addEventListener("click", function () {
+        window.print();
       });
     }
 

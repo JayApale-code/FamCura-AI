@@ -728,6 +728,27 @@
       deleteDoctor: function (id) {
         return request("/appointments/doctors/" + encodeURIComponent(id), { method: "DELETE" });
       }
+    },
+
+    emergency: {
+      listCards: function () {
+        return request("/emergency-cards", { method: "GET" });
+      },
+      getDetail: function (memberId) {
+        return request("/emergency-cards/member/" + encodeURIComponent(memberId), { method: "GET" });
+      },
+      update: function (memberId, data) {
+        return request("/emergency-cards/member/" + encodeURIComponent(memberId), { method: "PUT", body: data });
+      },
+      regenerate: function (memberId) {
+        return request("/emergency-cards/member/" + encodeURIComponent(memberId) + "/regenerate", { method: "POST" });
+      },
+      toggle: function (memberId, enabled) {
+        return request("/emergency-cards/member/" + encodeURIComponent(memberId) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
+      getPublic: function (token) {
+        return request("/emergency/public/" + encodeURIComponent(token), { method: "GET", auth: false });
+      }
     }
   };
 })(window);

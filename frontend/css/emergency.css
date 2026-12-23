@@ -1,0 +1,159 @@
+/* ==========================================================================
+   FamCura AI — Emergency Health Card & QR Badge Styles
+   ========================================================================== */
+
+/* Make family member card clearly clickable for summarized details */
+.member-card {
+  cursor: pointer;
+}
+
+/* Compact QR Code badge right inside each family member card */
+.member-qr-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+  transition: transform var(--duration-fast), border-color var(--duration-fast);
+}
+
+.member-qr-wrap:hover {
+  transform: scale(1.04);
+  border-color: var(--accent-primary);
+}
+
+.member-qr-wrap svg {
+  display: block;
+  width: 52px;
+  height: 52px;
+}
+
+.member-qr-wrap.is-revoked {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.member-qr-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px dashed var(--border-default);
+  margin-top: 4px;
+}
+
+.member-qr-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.member-qr-hint strong {
+  color: var(--accent-primary);
+  display: block;
+  font-size: 0.78rem;
+}
+
+/* Emergency Summary Modal */
+.emerg-modal-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--red-50);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.emerg-qr-panel {
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-default);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.emerg-qr-panel svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.emerg-qr-caption {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #dc2626;
+  margin-top: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.emerg-section {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 10px;
+}
+
+.emerg-section-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.emerg-blood-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.emerg-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.emerg-list li {
+  margin-bottom: 3px;
+}
+
+.emerg-consent-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 0.81rem;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .emerg-consent-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .sidebar, .topbar, .modal-footer, .no-print { display: none !important; }
+  .modal-backdrop { position: static !important; background: #fff !important; }
+  .modal-dialog { box-shadow: none !important; max-width: 100% !important; }
+}
