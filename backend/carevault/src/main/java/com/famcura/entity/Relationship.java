@@ -10,5 +10,8 @@ public enum Relationship {
     SPOUSE,
     SON,
     DAUGHTER,
+    BROTHER,
+    SISTER,
+    FRIEND,
     OTHER
 }
