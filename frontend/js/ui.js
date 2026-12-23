@@ -498,6 +498,27 @@
     if (window.FamCuraAPI) {
       const cached = window.FamCuraAPI.getCachedUser();
       if (cached) updateSidebarUser(cached);
+
+      if (window.FamCuraAPI.isAuthenticated() && window.FamCuraAPI.chat && !window.location.pathname.endsWith("/chat.html")) {
+        const chatLink = document.querySelector('.sidebar-nav a[href="chat.html"]');
+        if (chatLink) {
+          window.FamCuraAPI.chat.unreadCount()
+            .then(function (res) {
+              const count = res && res.data && res.data.totalUnread;
+              if (count && count > 0) {
+                let badge = chatLink.querySelector(".nav-unread-badge");
+                if (!badge) {
+                  badge = document.createElement("span");
+                  badge.className = "nav-unread-badge";
+                  badge.style.cssText = "margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:0.68rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;";
+                  chatLink.appendChild(badge);
+                }
+                badge.textContent = count > 99 ? "99+" : String(count);
+              }
+            })
+            .catch(function () {});
+        }
+      }
     }
 
     window.addEventListener("famcura:session-expired", function () {

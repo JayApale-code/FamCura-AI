@@ -749,6 +749,138 @@
       getPublic: function (token) {
         return request("/emergency/public/" + encodeURIComponent(token), { method: "GET", auth: false });
       }
+    },
+
+    chat: {
+      listGroups: function () {
+        return request("/chat/groups", { method: "GET" });
+      },
+      unreadCount: function () {
+        return request("/chat/unread-count", { method: "GET" });
+      },
+      getGroup: function (groupId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId), { method: "GET" });
+      },
+      updateGroup: function (groupId, data) {
+        return request("/chat/groups/" + encodeURIComponent(groupId), { method: "PUT", body: data });
+      },
+      regenerateInvite: function (groupId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/invite-code/regenerate", { method: "POST" });
+      },
+      joinGroup: function (inviteCode) {
+        return request("/chat/groups/join", { method: "POST", body: { inviteCode: inviteCode } });
+      },
+      addParticipant: function (groupId, email, role) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/participants", {
+          method: "POST",
+          body: { email: email, role: role || "MEMBER" }
+        });
+      },
+      updateRole: function (groupId, participantId, role) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/participants/" + encodeURIComponent(participantId) + "/role", {
+          method: "PATCH",
+          body: { role: role }
+        });
+      },
+      removeParticipant: function (groupId, participantId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/participants/" + encodeURIComponent(participantId), {
+          method: "DELETE"
+        });
+      },
+      toggleMute: function (groupId, muted) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/mute?muted=" + (muted ? "true" : "false"), {
+          method: "PATCH"
+        });
+      },
+      listMessages: function (groupId, params) {
+        const qs = new URLSearchParams();
+        if (params && params.beforeId) qs.set("beforeId", String(params.beforeId));
+        if (params && params.limit) qs.set("limit", String(params.limit));
+        if (params && params.search) qs.set("search", String(params.search));
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/messages" + suffix, { method: "GET" });
+      },
+      sendMessage: function (groupId, data) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/messages", { method: "POST", body: data });
+      },
+      sendAttachment: function (groupId, formData, onProgress) {
+        return new Promise(function (resolve, reject) {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", getApiBase() + "/chat/groups/" + encodeURIComponent(groupId) + "/messages/attachment", true);
+          const token = getAccessToken();
+          if (token) xhr.setRequestHeader("Authorization", "Bearer " + token);
+          xhr.upload.addEventListener("progress", function (e) {
+            if (e.lengthComputable && typeof onProgress === "function") {
+              onProgress(Math.round((e.loaded / e.total) * 100));
+            }
+          });
+          xhr.addEventListener("load", function () {
+            let payload = null;
+            try { payload = xhr.responseText ? JSON.parse(xhr.responseText) : null; } catch (_) {}
+            if (xhr.status >= 200 && xhr.status < 300 && (!payload || payload.success !== false)) {
+              resolve(payload);
+            } else {
+              reject(new ApiError((payload && payload.message) || "Upload failed.", xhr.status));
+            }
+          });
+          xhr.addEventListener("error", function () {
+            reject(new ApiError("Network error while uploading attachment.", 0));
+          });
+          xhr.send(formData);
+        });
+      },
+      fetchAttachmentBlob: async function (groupId, attachmentId, inline) {
+        const url = getApiBase() + "/chat/groups/" + encodeURIComponent(groupId) +
+          "/attachments/" + encodeURIComponent(attachmentId) + "/download?inline=" + (inline ? "true" : "false");
+        const headers = {};
+        const token = getAccessToken();
+        if (token) headers.Authorization = "Bearer " + token;
+        let res = await fetch(url, { method: "GET", headers: headers });
+        if (res.status === 401 && getRefreshToken()) {
+          const ok = await performRefresh();
+          if (ok) {
+            headers.Authorization = "Bearer " + getAccessToken();
+            res = await fetch(url, { method: "GET", headers: headers });
+          }
+        }
+        if (!res.ok) throw new ApiError("Could not load attachment.", res.status);
+        return res.blob();
+      },
+      listMedia: function (groupId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/media", { method: "GET" });
+      },
+      editMessage: function (groupId, messageId, content) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/messages/" + encodeURIComponent(messageId), {
+          method: "PUT",
+          body: { content: content }
+        });
+      },
+      deleteMessage: function (groupId, messageId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/messages/" + encodeURIComponent(messageId), {
+          method: "DELETE"
+        });
+      },
+      toggleReaction: function (groupId, messageId, emoji) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/messages/" + encodeURIComponent(messageId) + "/reactions", {
+          method: "POST",
+          body: { emoji: emoji }
+        });
+      },
+      markRead: function (groupId, lastMessageId) {
+        return request("/chat/groups/" + encodeURIComponent(groupId) + "/read", {
+          method: "POST",
+          body: { lastMessageId: lastMessageId }
+        });
+      },
+      shareOptions: function () {
+        return request("/chat/share-options", { method: "GET" });
+      },
+      getStreamUrl: function (groupId) {
+        return getApiBase() + "/chat/groups/" + encodeURIComponent(groupId) + "/stream";
+      },
+      getAccessToken: function () {
+        return getAccessToken();
+      }
     }
   };
 })(window);

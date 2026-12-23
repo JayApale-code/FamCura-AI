@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Chat — FamCura</title>
+  <meta name="description" content="Private real-time family group chat inside FamCura AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/chat.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true">
+            <img src="assets/famcura-logo.svg" alt="" />
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Dashboard</span></a></li>
+            <li><a href="family.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Family Members</span></a></li>
+            <li><a href="chat.html" class="nav-link active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Family Chat</span></a></li>
+            <li><a href="vault.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg><span>Medical Vault</span></a></li>
+            <li><a href="medications.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Medications</span></a></li>
+            <li><a href="metrics.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Health Metrics</span></a></li>
+            <li><a href="appointments.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Appointments</span></a></li>
+            <li><a href="summary.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>AI Summary</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li><a href="settings.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>Settings</span></a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">FC</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area" style="display:flex;flex-direction:column;height:100vh;overflow:hidden;">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span>FamCura</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">Family Chat</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn btn-secondary btn-sm" id="chatOpenGroupsMobileBtn" style="display:none;">Groups</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="chatJoinModalBtn">Join by Code</button>
+        </div>
+      </header>
+
+      <div class="chat-page-wrap" id="chatPageWrap">
+        <!-- Left Group List -->
+        <aside class="chat-groups-pane" id="chatGroupsPane">
+          <div class="chat-groups-header">
+            <h2>Family Groups</h2>
+            <button type="button" class="btn-icon" id="chatRefreshGroupsBtn" title="Refresh groups" aria-label="Refresh groups">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+            </button>
+          </div>
+          <div class="chat-groups-list" id="chatGroupsList"></div>
+        </aside>
+
+        <!-- Main Conversation Area -->
+        <section class="chat-main-pane">
+          <div class="chat-header">
+            <div class="chat-header-left" id="chatHeaderInfoTrigger" title="View group info">
+              <div id="chatHeaderAvatar" class="avatar avatar-sm tone-teal">FC</div>
+              <div style="min-width:0;">
+                <div class="chat-header-title" id="chatHeaderTitle">Loading family chat…</div>
+                <div class="chat-header-sub">
+                  <span class="chat-conn-dot" id="chatConnDot" title="Real-time connection status"></span>
+                  <span id="chatHeaderMeta">Connecting…</span>
+                </div>
+              </div>
+            </div>
+            <div class="chat-header-actions">
+              <button type="button" class="btn-icon" id="chatSearchToggleBtn" title="Search messages" aria-label="Search messages">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </button>
+              <button type="button" class="btn-icon" id="chatMuteToggleBtn" title="Mute notifications" aria-label="Mute notifications">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              </button>
+              <button type="button" class="btn-icon" id="chatInfoToggleBtn" title="Group information" aria-label="Group information">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-search-bar hidden" id="chatSearchBar">
+            <input type="search" id="chatSearchInput" class="form-control" placeholder="Search messages in this group…" />
+            <button type="button" class="btn btn-secondary btn-sm" id="chatSearchBtn">Search</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="chatSearchClearBtn">Clear</button>
+          </div>
+
+          <div class="chat-messages-area" id="chatMessagesArea" aria-live="polite">
+            <div class="chat-load-more-wrap hidden" id="chatLoadMoreWrap">
+              <button type="button" class="btn btn-secondary btn-sm" id="chatLoadMoreBtn">Load earlier messages</button>
+            </div>
+            <div id="chatMessagesList"></div>
+          </div>
+
+          <button type="button" class="chat-scroll-btn hidden" id="chatScrollLatestBtn" title="Scroll to latest message" aria-label="Scroll to latest message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div class="chat-composer-wrap">
+            <div class="chat-emoji-popover hidden" id="chatEmojiPopover" role="menu" aria-label="Emoji picker"></div>
+
+            <div class="chat-reply-banner hidden" id="chatReplyBanner">
+              <div style="min-width:0;">
+                <strong id="chatReplyLabel">Replying</strong>
+                <div id="chatReplyPreview" style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+              </div>
+              <button type="button" class="btn-icon" id="chatCancelReplyBtn" aria-label="Cancel reply">&times;</button>
+            </div>
+
+            <div class="chat-upload-progress hidden" id="chatUploadProgress">
+              <span id="chatUploadText">Uploading attachment…</span>
+              <div class="chat-progress-bar"><div class="chat-progress-fill" id="chatUploadFill" style="width:0%;"></div></div>
+            </div>
+
+            <div class="chat-composer-row">
+              <button type="button" class="btn-icon" id="chatEmojiBtn" title="Add emoji" aria-label="Add emoji">😊</button>
+              <button type="button" class="btn-icon" id="chatAttachBtn" title="Attach image or PDF" aria-label="Attach file">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <button type="button" class="btn-icon" id="chatShareHealthBtn" title="Share health update" aria-label="Share health update">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </button>
+              <input type="file" id="chatFileInput" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain" class="hidden" />
+              <textarea id="chatMessageInput" class="chat-input" rows="1" maxlength="4000" placeholder="Type a message to your family…"></textarea>
+              <button type="button" class="btn btn-primary" id="chatSendBtn" aria-label="Send message">Send</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Group Information Drawer -->
+        <aside class="chat-info-pane hidden" id="chatInfoPane" aria-label="Group information"></aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Group by Invite Code Modal -->
+  <div class="modal-backdrop" id="joinGroupModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Join Family Chat</h2>
+          <p class="modal-subtitle">Enter the private invite code shared by your family group admin.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <form id="joinGroupForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="joinInviteCodeInput" class="form-label">Invite Code</label>
+            <input type="text" id="joinInviteCodeInput" class="form-control" maxlength="32" placeholder="e.g., ABC123DEF4" required style="text-transform:uppercase;letter-spacing:0.08em;" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="joinGroupSubmitBtn">Join Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Smart Family Health Share Modal -->
+  <div class="modal-backdrop" id="healthShareModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:600px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Share Health Update</h2>
+          <p class="modal-subtitle">Choose an authorized record to share voluntarily with this family group.</p>
+        </div>
+        <button type="button" class="modal-close-btn" data-modal-close aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="healthShareBody">
+        <div style="text-align:center;padding:24px;color:var(--text-muted);">Loading your authorized health records…</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reminders-global.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
