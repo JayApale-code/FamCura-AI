@@ -14,9 +14,14 @@ public interface AppointmentReminderRepository extends JpaRepository<Appointment
 
     Optional<AppointmentReminder> findByIdAndUserId(Long id, Long userId);
 
-    Optional<AppointmentReminder> findByAppointmentIdAndMinutesBefore(Long appointmentId, int minutesBefore);
+    @Query("SELECT r FROM AppointmentReminder r WHERE r.appointment.id = :appointmentId AND r.minutesBefore = :minutesBefore")
+    Optional<AppointmentReminder> findByAppointmentIdAndMinutesBefore(
+            @Param("appointmentId") Long appointmentId,
+            @Param("minutesBefore") int minutesBefore
+    );
 
-    List<AppointmentReminder> findAllByAppointmentIdOrderByMinutesBeforeDesc(Long appointmentId);
+    @Query("SELECT r FROM AppointmentReminder r WHERE r.appointment.id = :appointmentId ORDER BY r.minutesBefore DESC")
+    List<AppointmentReminder> findAllByAppointmentIdOrderByMinutesBeforeDesc(@Param("appointmentId") Long appointmentId);
 
     List<AppointmentReminder> findTop100ByUserIdOrderByScheduledForUtcDesc(Long userId);
 
