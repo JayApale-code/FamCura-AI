@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Health Metrics — FamCura AI</title>
+  <meta name="description" content="Track blood pressure, heart rate, blood glucose, weight, BMI, temperature, and SpO2 trends across your family." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/metrics.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="dashboard.html" class="brand-link">
+          <div class="brand-mark-logo" aria-hidden="true"><img src="assets/famcura-logo.svg" alt="" /></div>
+          <div class="brand-text">
+            <span class="brand-name">FamCura</span>
+            <span class="brand-tagline">AI-Powered Family Health</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div>
+          <div class="nav-section-label">Care Workspace</div>
+          <ul class="nav-list">
+            <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Dashboard</span></a></li>
+            <li><a href="family.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Family Members</span></a></li>
+            <li><a href="vault.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg><span>Medical Vault</span></a></li>
+            <li><a href="medications.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Medications</span></a></li>
+            <li><a href="metrics.html" class="nav-link active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Health Metrics</span></a></li>
+            <li><a href="appointments.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg><span>Appointments</span></a></li>
+            <li><a href="summary.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>AI Summary</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="nav-section-label">Preferences</div>
+          <ul class="nav-list">
+            <li><a href="settings.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/></svg><span>Settings</span></a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div id="sidebarUserAvatar" class="avatar avatar-sm tone-teal" aria-hidden="true">FC</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">FamCura Account</div>
+            <div class="sidebar-user-email" id="sidebarUserEmail">Signed in securely</div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-logout-btn" id="sidebarLogoutBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb"><span>FamCura</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">Health Metrics</span></div>
+        </div>
+        <div class="topbar-right no-print">
+          <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="printReportBtn">Print / PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" id="openAddMetricBtn">+ Add Measurement</button>
+        </div>
+      </header>
+
+      <main class="page-content animate-page">
+        <section class="page-header" style="margin-bottom:14px;">
+          <div>
+            <h1 class="page-title">Health Metrics &amp; Trends</h1>
+            <p class="page-subtitle">Record, compare, and understand blood pressure, heart rate, blood glucose, weight, height/BMI, temperature, and SpO2 over time.</p>
+          </div>
+        </section>
+
+        <div class="hm-disclaimer" id="hmDisclaimerBox">
+          <strong>Clinical Screening Notice:</strong> Reference flags and BMI calculations are general informational cues only — NOT a medical diagnosis. Missing readings never indicate improvement.
+        </div>
+
+        <section class="hm-member-strip no-print" id="hmMemberStrip" aria-label="Select family member"></section>
+
+        <div class="hm-tabs no-print" role="tablist">
+          <button type="button" class="hm-tab-btn active" data-tab="overview">Overview &amp; Insights</button>
+          <button type="button" class="hm-tab-btn" data-tab="trends">Trend Charts</button>
+          <button type="button" class="hm-tab-btn" data-tab="history">Measurement History</button>
+          <button type="button" class="hm-tab-btn" data-tab="reminders">Measurement Reminders</button>
+        </div>
+
+        <!-- TAB: Overview -->
+        <section id="panel-overview" class="hm-panel">
+          <div class="hm-kpi-grid" id="hmSummaryKpis"></div>
+          <div id="hmLatestCards" class="hm-kpi-grid"></div>
+          <div class="card" style="padding:18px;margin-bottom:16px;">
+            <h2 class="dash-panel-title" style="margin:0 0 12px;">Health Insights</h2>
+            <div id="hmInsightsContainer"></div>
+          </div>
+          <div class="card" style="padding:18px;">
+            <h2 class="dash-panel-title" style="margin:0 0 12px;">Recent Activity</h2>
+            <div class="hm-table-wrap" id="hmRecentTable"></div>
+          </div>
+        </section>
+
+        <!-- TAB: Trends -->
+        <section id="panel-trends" class="hm-panel hidden">
+          <div class="card" style="padding:18px;">
+            <div class="hm-toolbar">
+              <select id="trendMetricSelect" class="form-control">
+                <option value="BLOOD_PRESSURE">Blood Pressure (mmHg)</option>
+                <option value="HEART_RATE">Heart Rate (bpm)</option>
+                <option value="BLOOD_SUGAR_FASTING">Blood Sugar Fasting</option>
+                <option value="BLOOD_SUGAR_POST_MEAL">Blood Sugar Post-Meal</option>
+                <option value="WEIGHT">Weight</option>
+                <option value="HEIGHT">Height</option>
+                <option value="TEMPERATURE">Body Temperature</option>
+                <option value="SPO2">Oxygen Saturation (SpO2)</option>
+              </select>
+              <select id="trendUnitSelect" class="form-control"></select>
+              <select id="trendRangeSelect" class="form-control">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 3 Months</option>
+                <option value="180">Last 6 Months</option>
+                <option value="365">Last Year</option>
+              </select>
+              <input type="date" id="trendFromInput" class="form-control" />
+              <input type="date" id="trendToInput" class="form-control" />
+              <button type="button" class="btn btn-primary btn-sm" id="loadTrendBtn">Update Chart</button>
+            </div>
+            <div class="hm-chart-stats" id="trendStatsRow"></div>
+            <div class="hm-chart-box" id="trendChartContainer"></div>
+            <p class="page-subtitle" id="trendFreqNote" style="margin:8px 0 0;"></p>
+          </div>
+        </section>
+
+        <!-- TAB: History -->
+        <section id="panel-history" class="hm-panel hidden">
+          <div class="card" style="padding:18px;">
+            <div class="hm-toolbar">
+              <input type="search" id="histSearchInput" class="form-control" placeholder="Search notes, context, source..." style="flex:1;min-width:190px;" />
+              <select id="histMetricFilter" class="form-control">
+                <option value="">All Metrics</option>
+                <option value="BLOOD_PRESSURE">Blood Pressure</option>
+                <option value="HEART_RATE">Heart Rate</option>
+                <option value="BLOOD_SUGAR_FASTING">Blood Sugar (Fasting)</option>
+                <option value="BLOOD_SUGAR_POST_MEAL">Blood Sugar (Post-Meal)</option>
+                <option value="WEIGHT">Weight</option>
+                <option value="HEIGHT">Height</option>
+                <option value="TEMPERATURE">Temperature</option>
+                <option value="SPO2">SpO2</option>
+              </select>
+              <input type="date" id="histFromDate" class="form-control" />
+              <input type="date" id="histToDate" class="form-control" />
+              <button type="button" class="btn btn-secondary btn-sm" id="histFilterBtn">Apply</button>
+            </div>
+            <div class="hm-table-wrap" id="hmHistoryTable"></div>
+          </div>
+        </section>
+
+        <!-- TAB: Measurement Reminders -->
+        <section id="panel-reminders" class="hm-panel hidden">
+          <div class="card" style="padding:18px;margin-bottom:16px;">
+            <h2 class="dash-panel-title" style="margin:0 0 6px;">Measurement Reminders</h2>
+            <p class="page-subtitle" style="margin:0 0 14px;">Reminders to record health measurements are kept separate from medication reminders.</p>
+            <form id="metricRemForm" class="form-grid">
+              <div><label class="form-label" for="mRemTitle">Reminder Title *</label><input type="text" id="mRemTitle" class="form-control" required placeholder="e.g. Morning BP Check" /></div>
+              <div><label class="form-label" for="mRemMember">Family Member</label><select id="mRemMember" class="form-control"></select></div>
+              <div>
+                <label class="form-label" for="mRemMetric">Metric *</label>
+                <select id="mRemMetric" class="form-control">
+                  <option value="BLOOD_PRESSURE">Blood Pressure</option>
+                  <option value="BLOOD_SUGAR_FASTING">Blood Sugar (Fasting)</option>
+                  <option value="WEIGHT">Weight</option>
+                  <option value="HEART_RATE">Heart Rate</option>
+                  <option value="SPO2">SpO2</option>
+                  <option value="TEMPERATURE">Temperature</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="mRemRecurrence">Recurrence</label>
+                <select id="mRemRecurrence" class="form-control">
+                  <option value="DAILY">Daily</option>
+                  <option value="WEEKLY">Weekly</option>
+                  <option value="SELECTED_DAYS">Selected Days</option>
+                  <option value="ONCE">Once</option>
+                </select>
+              </div>
+              <div><label class="form-label" for="mRemTime">Time *</label><input type="time" id="mRemTime" class="form-control" required value="07:30" /></div>
+              <div><label class="form-label" for="mRemDays">Days (blank=all, or 1..7)</label><input type="text" id="mRemDays" class="form-control" placeholder="e.g. 1,4" /></div>
+              <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary btn-sm">+ Add Measurement Reminder</button></div>
+            </form>
+          </div>
+          <div class="card" style="padding:18px;">
+            <div class="hm-table-wrap" id="hmRemindersTable"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Measurement Modal -->
+  <div class="modal-backdrop" id="metricModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="metricModalTitle">Add Health Measurement</h2>
+          <p class="modal-subtitle">Your exact value and unit are preserved without silent modification.</p>
+        </div>
+        <button type="button" class="btn-icon" data-modal-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <form id="metricForm">
+        <div class="modal-body">
+          <input type="hidden" id="metricEditId" />
+          <div class="form-grid">
+            <div><label class="form-label" for="mMember">Family Member</label><select id="mMember" class="form-control"></select></div>
+            <div>
+              <label class="form-label" for="mType">Metric Type *</label>
+              <select id="mType" class="form-control" required>
+                <option value="BLOOD_PRESSURE">Blood Pressure</option>
+                <option value="HEART_RATE">Heart Rate</option>
+                <option value="BLOOD_SUGAR_FASTING">Blood Sugar (Fasting)</option>
+                <option value="BLOOD_SUGAR_POST_MEAL">Blood Sugar (Post-Meal)</option>
+                <option value="WEIGHT">Body Weight</option>
+                <option value="HEIGHT">Height</option>
+                <option value="TEMPERATURE">Body Temperature</option>
+                <option value="SPO2">Oxygen Saturation (SpO2)</option>
+              </select>
+            </div>
+            <div><label class="form-label" id="mPrimaryLabel" for="mPrimary">Systolic (mmHg) *</label><input type="number" step="0.01" id="mPrimary" class="form-control" required /></div>
+            <div id="mSecondaryGroup"><label class="form-label" for="mSecondary">Diastolic (mmHg) *</label><input type="number" step="0.01" id="mSecondary" class="form-control" /></div>
+            <div id="mPulseGroup"><label class="form-label" for="mPulse">Pulse (BPM, optional)</label><input type="number" id="mPulse" class="form-control" min="20" max="280" /></div>
+            <div><label class="form-label" for="mUnit">Unit *</label><select id="mUnit" class="form-control" required></select></div>
+            <div><label class="form-label" for="mDate">Date *</label><input type="date" id="mDate" class="form-control" required /></div>
+            <div><label class="form-label" for="mTime">Time *</label><input type="time" id="mTime" class="form-control" required /></div>
+            <div><label class="form-label" for="mContext">Context (e.g. Resting, Fasting)</label><input type="text" id="mContext" class="form-control" maxlength="60" /></div>
+            <div><label class="form-label" for="mDetail">Position / Method</label><input type="text" id="mDetail" class="form-control" maxlength="60" placeholder="Sitting / Oral / Forehead" /></div>
+            <div style="grid-column:1 / -1;"><label class="form-label" for="mNotes">Notes</label><textarea id="mNotes" class="form-control" rows="2" maxlength="1000"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Measurement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/reminders-global.js"></script>
+  <script src="js/metrics.js"></script>
+</body>
+</html>

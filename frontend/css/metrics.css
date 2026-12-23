@@ -1,0 +1,161 @@
+/* ==========================================================================
+   FamCura AI — Health Metrics Module Styles
+   ========================================================================== */
+
+.hm-member-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  margin-bottom: 16px;
+}
+
+.hm-member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color var(--duration-fast), background var(--duration-fast), transform var(--duration-fast);
+}
+
+.hm-member-chip:hover { border-color: var(--accent-primary-border); transform: translateY(-1px); }
+.hm-member-chip.active { background: var(--accent-primary-soft); border-color: var(--accent-primary); }
+
+.hm-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 18px;
+}
+
+.hm-tab-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hm-tab-btn:hover { color: var(--text-primary); background: var(--bg-surface-hover); }
+.hm-tab-btn.active { background: var(--bg-surface); color: var(--accent-primary); box-shadow: var(--shadow-xs); }
+
+.hm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.hm-metric-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 3px solid var(--teal-600);
+  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.hm-metric-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.hm-metric-card.is-HIGH, .hm-metric-card.is-CRITICAL { border-top-color: var(--red-600); }
+.hm-metric-card.is-LOW { border-top-color: var(--amber-700); }
+
+.hm-metric-val {
+  font-family: var(--font-sans);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.hm-metric-unit { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); margin-left: 4px; }
+.hm-metric-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+.hm-disclaimer {
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(180, 83, 9, 0.28);
+  background: var(--amber-50);
+  color: var(--text-primary);
+  font-size: 0.81rem;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.hm-insight-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  border-left: 4px solid var(--blue-600);
+  margin-bottom: 10px;
+}
+.hm-insight-card.is-HIGH { border-left-color: var(--red-600); }
+.hm-insight-card.is-MEDIUM { border-left-color: var(--amber-700); }
+
+.hm-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--bg-surface-alt);
+  color: var(--text-secondary);
+}
+.hm-pill.is-NORMAL { background: var(--green-50); color: var(--green-700); }
+.hm-pill.is-LOW { background: var(--amber-50); color: var(--amber-700); }
+.hm-pill.is-HIGH, .hm-pill.is-CRITICAL { background: var(--red-50); color: var(--red-700); }
+
+.hm-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.hm-toolbar .form-control { width: auto; min-width: 145px; }
+
+.hm-chart-box {
+  width: 100%;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.hm-chart-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.hm-stat-chip {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border-subtle);
+}
+
+.hm-table-wrap { overflow-x: auto; }
+.hm-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.hm-table th, .hm-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+.hm-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--bg-surface-alt); }
+
+@media print {
+  .sidebar, .topbar, .hm-tabs, .hm-toolbar, .no-print { display: none !important; }
+  .main-area { margin-left: 0 !important; }
+  .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+}

@@ -565,6 +565,169 @@
       ask: function (data) {
         return request("/ai-summary/ask", { method: "POST", body: data });
       }
+    },
+
+    metrics: {
+      dashboard: function (scope) {
+        const suffix = scope ? "?familyMemberScope=" + encodeURIComponent(scope) : "";
+        return request("/health-metrics/dashboard" + suffix, { method: "GET" });
+      },
+      list: function (params) {
+        const qs = new URLSearchParams();
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach(function (k) {
+            const val = params[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              qs.set(k, String(val));
+            }
+          });
+        }
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/health-metrics" + suffix, { method: "GET" });
+      },
+      create: function (data) {
+        return request("/health-metrics", { method: "POST", body: data });
+      },
+      update: function (id, data) {
+        return request("/health-metrics/" + encodeURIComponent(id), { method: "PUT", body: data });
+      },
+      remove: function (id) {
+        return request("/health-metrics/" + encodeURIComponent(id), { method: "DELETE" });
+      },
+      trends: function (params) {
+        const qs = new URLSearchParams();
+        Object.keys(params || {}).forEach(function (k) {
+          const val = params[k];
+          if (val !== undefined && val !== null && String(val).trim() !== "") {
+            qs.set(k, String(val));
+          }
+        });
+        return request("/health-metrics/trends?" + qs.toString(), { method: "GET" });
+      },
+      exportCsvBlob: async function (params) {
+        const qs = new URLSearchParams();
+        Object.keys(params || {}).forEach(function (k) {
+          const val = params[k];
+          if (val !== undefined && val !== null && String(val).trim() !== "") {
+            qs.set(k, String(val));
+          }
+        });
+        const url = getApiBase() + "/health-metrics/export/csv" + (qs.toString() ? "?" + qs.toString() : "");
+        const headers = {};
+        const token = getAccessToken();
+        if (token) headers.Authorization = "Bearer " + token;
+        let res = await fetch(url, { method: "GET", headers: headers });
+        if (res.status === 401 && getRefreshToken()) {
+          const ok = await performRefresh();
+          if (ok) {
+            headers.Authorization = "Bearer " + getAccessToken();
+            res = await fetch(url, { method: "GET", headers: headers });
+          }
+        }
+        if (!res.ok) throw new ApiError("Could not export CSV.", res.status);
+        return res.blob();
+      },
+      listReminders: function () {
+        return request("/health-metrics/reminders", { method: "GET" });
+      },
+      createReminder: function (data) {
+        return request("/health-metrics/reminders", { method: "POST", body: data });
+      },
+      toggleReminder: function (id, enabled) {
+        return request("/health-metrics/reminders/" + encodeURIComponent(id) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
+      completeReminder: function (id) {
+        return request("/health-metrics/reminders/" + encodeURIComponent(id) + "/complete", { method: "POST" });
+      },
+      snoozeReminder: function (id, minutes) {
+        return request("/health-metrics/reminders/" + encodeURIComponent(id) + "/snooze?minutes=" + encodeURIComponent(minutes || 30), { method: "POST" });
+      },
+      deleteReminder: function (id) {
+        return request("/health-metrics/reminders/" + encodeURIComponent(id), { method: "DELETE" });
+      }
+    },
+
+    appointments: {
+      stats: function () {
+        return request("/appointments/stats", { method: "GET" });
+      },
+      list: function (params) {
+        const qs = new URLSearchParams();
+        if (params && typeof params === "object") {
+          Object.keys(params).forEach(function (k) {
+            const val = params[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              qs.set(k, String(val));
+            }
+          });
+        }
+        const suffix = qs.toString() ? "?" + qs.toString() : "";
+        return request("/appointments" + suffix, { method: "GET" });
+      },
+      create: function (data) {
+        return request("/appointments", { method: "POST", body: data });
+      },
+      update: function (id, data) {
+        return request("/appointments/" + encodeURIComponent(id), { method: "PUT", body: data });
+      },
+      reschedule: function (id, data) {
+        return request("/appointments/" + encodeURIComponent(id) + "/reschedule", { method: "POST", body: data });
+      },
+      complete: function (id, data) {
+        return request("/appointments/" + encodeURIComponent(id) + "/complete", { method: "POST", body: data });
+      },
+      cancel: function (id) {
+        return request("/appointments/" + encodeURIComponent(id) + "/cancel", { method: "POST" });
+      },
+      miss: function (id) {
+        return request("/appointments/" + encodeURIComponent(id) + "/miss", { method: "POST" });
+      },
+      remove: function (id) {
+        return request("/appointments/" + encodeURIComponent(id), { method: "DELETE" });
+      },
+      prepare: function (id) {
+        return request("/appointments/" + encodeURIComponent(id) + "/prepare", { method: "GET" });
+      },
+      exportIcsBlob: async function (id) {
+        const url = getApiBase() + "/appointments/" + encodeURIComponent(id) + "/ics";
+        const headers = {};
+        const token = getAccessToken();
+        if (token) headers.Authorization = "Bearer " + token;
+        let res = await fetch(url, { method: "GET", headers: headers });
+        if (res.status === 401 && getRefreshToken()) {
+          const ok = await performRefresh();
+          if (ok) {
+            headers.Authorization = "Bearer " + getAccessToken();
+            res = await fetch(url, { method: "GET", headers: headers });
+          }
+        }
+        if (!res.ok) throw new ApiError("Could not download calendar invite.", res.status);
+        return res.blob();
+      },
+      activeReminders: function () {
+        return request("/appointments/reminders/active", { method: "GET" });
+      },
+      reminderHistory: function () {
+        return request("/appointments/reminders/history", { method: "GET" });
+      },
+      toggleReminder: function (id, enabled) {
+        return request("/appointments/reminders/" + encodeURIComponent(id) + "/toggle?enabled=" + (enabled ? "true" : "false"), { method: "PATCH" });
+      },
+      dismissReminder: function (id) {
+        return request("/appointments/reminders/" + encodeURIComponent(id) + "/dismiss", { method: "POST" });
+      },
+      snoozeReminder: function (id, minutes) {
+        return request("/appointments/reminders/" + encodeURIComponent(id) + "/snooze?minutes=" + encodeURIComponent(minutes || 15), { method: "POST" });
+      },
+      listDoctors: function () {
+        return request("/appointments/doctors", { method: "GET" });
+      },
+      saveDoctor: function (data) {
+        return request("/appointments/doctors", { method: "POST", body: data });
+      },
+      deleteDoctor: function (id) {
+        return request("/appointments/doctors/" + encodeURIComponent(id), { method: "DELETE" });
+      }
     }
   };
 })(window);

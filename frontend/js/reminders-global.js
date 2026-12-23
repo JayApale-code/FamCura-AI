@@ -53,14 +53,15 @@
     return container;
   }
 
-  function renderReminders(list) {
+  function renderReminders(medList, apptList) {
     const box = ensureContainer();
-    if (!list.length) {
+    const appts = apptList || [];
+    if (!medList.length && !appts.length) {
       box.innerHTML = "";
       return;
     }
 
-    box.innerHTML = list
+    const medHtml = medList
       .slice(0, 3)
       .map(function (r) {
         const isMissed = r.reminderType === "MISSED";
@@ -93,10 +94,48 @@
       })
       .join("");
 
+    const apptHtml = appts
+      .slice(0, 2)
+      .map(function (r) {
+        return (
+          '<div style="background:var(--bg-surface);border:1px solid var(--border-default);border-left:4px solid var(--blue-600);border-radius:12px;padding:13px 15px;box-shadow:var(--shadow-lg);">' +
+          '<div style="font-weight:700;font-size:0.88rem;color:var(--text-primary);margin-bottom:3px;">' +
+          UI.escapeHtml(r.title) +
+          "</div>" +
+          '<div style="font-size:0.79rem;color:var(--text-secondary);margin-bottom:10px;">' +
+          UI.escapeHtml(r.message) +
+          "</div>" +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          '<a class="btn btn-primary btn-sm" href="appointments.html">View Visit</a>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-fc-appt-snz="' + r.id + '">Snooze 15m</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-fc-appt-dis="' + r.id + '">Dismiss</button>' +
+          "</div></div>"
+        );
+      })
+      .join("");
+
+    box.innerHTML = medHtml + apptHtml;
+
     box.querySelectorAll("[data-fc-global-dismiss]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         API.reminders
           .dismiss(btn.getAttribute("data-fc-global-dismiss"))
+          .then(poll)
+          .catch(function () {});
+      });
+    });
+    box.querySelectorAll("[data-fc-appt-dis]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        API.appointments
+          .dismissReminder(btn.getAttribute("data-fc-appt-dis"))
+          .then(poll)
+          .catch(function () {});
+      });
+    });
+    box.querySelectorAll("[data-fc-appt-snz]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        API.appointments
+          .snoozeReminder(btn.getAttribute("data-fc-appt-snz"), 15)
           .then(poll)
           .catch(function () {});
       });
@@ -110,9 +149,13 @@
         const prefRes = await API.reminders.getPreferences();
         prefs = prefRes && prefRes.data;
       }
-      const res = await API.reminders.active();
+      const [res, apptRes] = await Promise.all([
+        API.reminders.active(),
+        API.appointments ? API.appointments.activeReminders().catch(function () { return null; }) : Promise.resolve(null)
+      ]);
       const list = (res && res.data) || [];
-      renderReminders(list);
+      const apptList = (apptRes && apptRes.data) || [];
+      renderReminders(list, apptList);
 
       let played = false;
       for (let i = 0; i < list.length; i++) {
