@@ -530,6 +530,153 @@
     });
 
     document.querySelectorAll(".modal-backdrop").forEach(bindModalEvents);
+    initMotion();
+  }
+
+  let motionInitialized = false;
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function animateNumericCounter(el) {
+    if (prefersReducedMotion()) return;
+    const raw = (el.textContent || "").trim();
+    if (!/^\d+$/.test(raw)) return;
+    const target = parseInt(raw, 10);
+    if (!Number.isFinite(target) || target === 0 || el.dataset.cvCountedFor === raw) return;
+    el.dataset.cvCountedFor = raw;
+    const duration = 520;
+    const start = performance.now();
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        el.textContent = String(target);
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function initMotion() {
+    if (motionInitialized || prefersReducedMotion()) return;
+    motionInitialized = true;
+
+    // 1. Scroll-reveal for cards and sections
+    const revealSelector = ".card:not(.animate-card), .dash-welcome-card, .section-card, .about-card";
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("cv-revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+      document.querySelectorAll(revealSelector).forEach(function (el, idx) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+          el.classList.add("cv-reveal");
+          el.style.setProperty("--stagger-index", String(idx % 6));
+          io.observe(el);
+        }
+      });
+    }
+
+    // 2. Pop-in animation for dynamically added cards/rows/messages & KPI counters
+    if ("MutationObserver" in window) {
+      const mo = new MutationObserver(function (mutations) {
+        mutations.forEach(function (mutation) {
+          if (mutation.type === "characterData" || mutation.type === "childList") {
+            const target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+            if (target && target.classList && target.classList.contains("kpi-value")) {
+              animateNumericCounter(target);
+            }
+          }
+          let stagger = 0;
+          mutation.addedNodes.forEach(function (node) {
+            if (node.nodeType !== 1) return;
+            if (node.matches && node.matches(".member-card, .vault-card, .med-card, .appt-card, .chat-message, .msg-bubble, .quick-action-item, tbody tr")) {
+              node.classList.add("cv-pop-in");
+              node.style.setProperty("--stagger-index", String(stagger % 8));
+              stagger += 1;
+            }
+            if (node.querySelectorAll) {
+              node.querySelectorAll(".kpi-value").forEach(animateNumericCounter);
+            }
+          });
+        });
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+
+    // 3. Click ripple effect on buttons, nav links, and quick actions
+    document.addEventListener("pointerdown", function (event) {
+      const host = event.target.closest && event.target.closest(".btn, .nav-link, .quick-action-item");
+      if (!host || host.disabled) return;
+      const rect = host.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.9;
+      const ripple = document.createElement("span");
+      ripple.className = "cv-ripple";
+      ripple.style.width = size + "px";
+      ripple.style.height = size + "px";
+      ripple.style.left = (event.clientX - rect.left - size / 2) + "px";
+      ripple.style.top = (event.clientY - rect.top - size / 2) + "px";
+      host.appendChild(ripple);
+      window.setTimeout(function () { ripple.remove(); }, 560);
+    });
+
+    // 4. Liquid-glass cursor glow on interactive cards
+    const glowSelector = ".kpi-card, .quick-action-item, .member-card, .vault-card, .med-card, .appt-card";
+    document.addEventListener("pointermove", function (event) {
+      const card = event.target.closest && event.target.closest(glowSelector);
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (event.clientX - rect.left) + "px");
+      card.style.setProperty("--my", (event.clientY - rect.top) + "px");
+    }, { passive: true });
+
+    // 5. Smooth page transition + top progress bar for internal .html links
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      const link = event.target.closest && event.target.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (/^(https?:|mailto:|tel:|#|javascript:)/i.test(href)) return;
+      if (!/\.html($|\?|#)/i.test(href)) return;
+
+      const currentFile = window.location.pathname.split("/").pop();
+      if (href === currentFile) return;
+
+      event.preventDefault();
+      if (!document.querySelector(".cv-page-progress")) {
+        const bar = document.createElement("div");
+        bar.className = "cv-page-progress";
+        document.body.appendChild(bar);
+      }
+      const pageContent = document.querySelector(".page-content") || document.body;
+      pageContent.classList.add("cv-page-leaving");
+      window.setTimeout(function () {
+        window.location.href = href;
+      }, 170);
+    });
+
+    // Run counter animation on initial KPI values
+    document.querySelectorAll(".kpi-value").forEach(animateNumericCounter);
+  }
+
+  // Also activate motion on standalone pages (e.g. login/register) that don't call initShell()
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMotion);
+  } else {
+    initMotion();
   }
 
   window.FamCuraUI = {
@@ -550,6 +697,7 @@
     applyFieldErrors: applyFieldErrors,
     setButtonLoading: setButtonLoading,
     updateSidebarUser: updateSidebarUser,
-    initShell: initShell
+    initShell: initShell,
+    initMotion: initMotion
   };
 })(window, document);

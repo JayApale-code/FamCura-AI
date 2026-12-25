@@ -191,8 +191,36 @@
       text-align: center;
       padding: 36px 18px;
     }
+    @keyframes sosSlideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes sosPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .sos-shell {
+      animation: sosSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .sos-banner {
+      animation: sosPulse 2.8s ease-in-out infinite;
+    }
+    .sos-call-btn, .sos-print-btn {
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    .sos-call-btn:hover, .sos-print-btn:hover {
+      transform: translateY(-2px);
+    }
+    .sos-call-btn:active, .sos-print-btn:active {
+      transform: scale(0.96);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sos-shell, .sos-banner { animation: none; }
+      .sos-call-btn, .sos-print-btn { transition: none; }
+    }
     @media print {
       body { background: #fff; padding: 0; }
+      .sos-shell, .sos-banner { animation: none; }
       .sos-card { box-shadow: none; }
       .no-print { display: none !important; }
     }
