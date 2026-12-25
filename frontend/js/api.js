@@ -255,20 +255,8 @@
       register: function (data) {
         return request("/auth/register", { method: "POST", body: data, auth: false });
       },
-      verifyEmail: function (data) {
-        return request("/auth/verify-email", { method: "POST", body: data, auth: false });
-      },
-      resendOtp: function (data) {
-        return request("/auth/resend-otp", { method: "POST", body: data, auth: false });
-      },
       login: function (data) {
         return request("/auth/login", { method: "POST", body: data, auth: false });
-      },
-      forgotPassword: function (data) {
-        return request("/auth/forgot-password", { method: "POST", body: data, auth: false });
-      },
-      resetPassword: function (data) {
-        return request("/auth/reset-password", { method: "POST", body: data, auth: false });
       },
       restoreSession: function () {
         return performRefresh();

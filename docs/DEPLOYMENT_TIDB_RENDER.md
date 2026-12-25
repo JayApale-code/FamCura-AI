@@ -56,11 +56,6 @@ $bytes = New-Object byte[] 32
 | `JWT_SECRET` | The 32-byte Base64 string from Step 2 |
 | `GEMINI_API_KEY` | Your Google AI Studio key (optional until AI phase) |
 | `CORS_ALLOWED_ORIGINS` | Your Render frontend URL, **no trailing slash** (e.g., `https://famcura-web.onrender.com`) |
-| `MAIL_HOST` | SMTP host (e.g., `smtp.gmail.com` or Brevo/Resend SMTP) |
-| `MAIL_PORT` | SMTP port (usually `587`) |
-| `MAIL_USERNAME` | SMTP username / email address |
-| `MAIL_PASSWORD` | SMTP app password (never your personal login password) |
-| `MAIL_FROM` | Sender address shown in verification emails |
 | `AUTH_COOKIE_SECURE` | `true` (required for HTTPS cookies on Render) |
 | `AUTH_COOKIE_SAMESITE` | `None` (required when `famcura-web` and `famcura-api` are on separate subdomains) |
 

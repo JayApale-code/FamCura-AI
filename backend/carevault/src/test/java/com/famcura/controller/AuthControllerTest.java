@@ -3,7 +3,6 @@ package com.famcura.controller;
 import com.famcura.config.AppProperties;
 import com.famcura.config.SecurityConfig;
 import com.famcura.dto.auth.AuthResponse;
-import com.famcura.dto.auth.OtpDispatchResponse;
 import com.famcura.dto.auth.UserSummaryDto;
 import com.famcura.entity.Role;
 import com.famcura.entity.User;
@@ -52,9 +51,13 @@ class AuthControllerTest {
     private CustomUserDetailsService customUserDetailsService;
 
     @Test
-    void registerReturnsAcceptedAndDispatchesOtp() throws Exception {
+    void registerCreatesAccountAndSetsHttpOnlyCookie() throws Exception {
+        UserSummaryDto summary = new UserSummaryDto(
+                1L, "Asha Rao", "asha@example.com", null, null, "USER", false, Instant.now()
+        );
+        AuthResponse body = AuthResponse.bearerCookie("access-jwt", 900, true, summary);
         when(authService.register(any(), any()))
-                .thenReturn(new OtpDispatchResponse("asha@example.com", 300, 60));
+                .thenReturn(new AuthService.AuthSessionResult(body, "raw-refresh-secret", true, 2_592_000L));
 
         String payload = """
                 {
@@ -62,17 +65,19 @@ class AuthControllerTest {
                   "email": "asha@example.com",
                   "password": "StrongPassword1",
                   "confirmPassword": "StrongPassword1",
-                  "acceptTerms": true
+                  "acceptTerms": true,
+                  "rememberMe": true
                 }
                 """;
 
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
-                .andExpect(status().isAccepted())
-                .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data.email").value("asha@example.com"))
-                .andExpect(jsonPath("$.data.expiresInSeconds").value(300));
+                .andExpect(status().isCreated())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=2592000")))
+                .andExpect(jsonPath("$.data.accessToken").value("access-jwt"))
+                .andExpect(jsonPath("$.data.refreshToken").doesNotExist());
     }
 
     @Test
@@ -99,33 +104,6 @@ class AuthControllerTest {
     }
 
     @Test
-    void verifyEmailSetsHttpOnlyCookieAndReturnsAccessTokenOnly() throws Exception {
-        UserSummaryDto summary = new UserSummaryDto(
-                1L, "Asha Rao", "asha@example.com", null, null, "USER", true, Instant.now()
-        );
-        AuthResponse body = AuthResponse.bearerCookie("access-jwt", 900, true, summary);
-        when(authService.verifyEmail(any(), any()))
-                .thenReturn(new AuthService.AuthSessionResult(body, "raw-refresh-secret", true, 2_592_000L));
-
-        String payload = """
-                {
-                  "email": "asha@example.com",
-                  "otp": "123456",
-                  "rememberMe": true
-                }
-                """;
-
-        mockMvc.perform(post("/api/v1/auth/verify-email")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Max-Age=2592000")))
-                .andExpect(jsonPath("$.data.accessToken").value("access-jwt"))
-                .andExpect(jsonPath("$.data.refreshToken").doesNotExist());
-    }
-
-    @Test
     void meRequiresValidBearerJwt() throws Exception {
         mockMvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized());
@@ -140,7 +118,7 @@ class AuthControllerTest {
         user.setId(7L);
         CustomUserDetails principal = new CustomUserDetails(user);
         UserSummaryDto summary = new UserSummaryDto(
-                7L, "Asha Rao", "asha@example.com", null, null, "USER", true, Instant.now()
+                7L, "Asha Rao", "asha@example.com", null, null, "USER", false, Instant.now()
         );
 
         when(jwtService.extractEmail("valid.jwt")).thenReturn("asha@example.com");

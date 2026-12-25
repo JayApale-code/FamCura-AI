@@ -62,7 +62,7 @@
           <div class="fc-hero-trust">
             <span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              Email OTP Verified Accounts
+              BCrypt Encrypted Passwords
             </span>
             <span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -124,18 +124,18 @@
       <div class="fc-container fc-auth-grid">
         <div class="fc-auth-aside">
           <span class="fc-eyebrow">Secure Access</span>
-          <h2>Sign in or verify your new family account</h2>
+          <h2>Sign in or create your family account</h2>
           <p>
-            Every account is protected with mandatory email OTP verification, BCrypt password hashing, short-lived JWT access tokens, and rotating HttpOnly refresh sessions.
+            Every account is protected with BCrypt password hashing, short-lived JWT access tokens, and rotating HttpOnly refresh sessions.
           </p>
           <div class="fc-trust-list">
             <div class="fc-trust-item">
               <div class="fc-trust-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
               <div>
-                <strong>Mandatory 6-Digit Email OTP</strong>
-                <span>Accounts activate only after confirming email ownership. Codes expire in 5 minutes and are stored hashed.</span>
+                <strong>Strong BCrypt Password Security</strong>
+                <span>Passwords are always hashed securely on the server—never stored in plaintext.</span>
               </div>
             </div>
             <div class="fc-trust-item">
@@ -193,7 +193,6 @@
                   <input type="checkbox" id="loginRememberMe" name="rememberMe" />
                   <span>Remember me <small style="color:var(--text-muted);">(up to 30 days)</small></span>
                 </label>
-                <button type="button" class="fc-link-btn" id="openForgotBtn">Forgot password?</button>
               </div>
 
               <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;padding:12px 18px;">
@@ -255,109 +254,12 @@
 
               <label class="fc-check-label">
                 <input type="checkbox" id="registerRememberMe" name="rememberMe" />
-                <span>Keep me signed in on this device after verification</span>
+                <span>Keep me signed in on this device</span>
               </label>
 
               <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width:100%;padding:12px 18px;">
-                <span>Send Verification OTP</span>
+                <span>Create Account</span>
               </button>
-            </form>
-          </div>
-
-          <!-- OTP VERIFICATION PANEL -->
-          <div id="panelOtp" class="fc-auth-panel hidden">
-            <div>
-              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Verify Your Email</h3>
-              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
-                Enter the 6-digit code sent to <strong id="otpTargetEmail">your email</strong>.
-              </p>
-            </div>
-
-            <form id="otpVerifyForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
-              <div class="fc-otp-grid" id="otpDigitsWrap" role="group" aria-label="Six digit verification code">
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 1" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 2" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 3" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 4" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 5" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 6" />
-              </div>
-
-              <div class="fc-otp-meta">
-                <span>Code expires in <strong id="otpCountdown">05:00</strong></span>
-                <button type="button" class="fc-link-btn" id="otpResendBtn" disabled>Resend in 60s</button>
-              </div>
-
-              <button type="submit" class="btn btn-primary" id="otpVerifyBtn" style="width:100%;padding:12px 18px;">
-                <span>Verify &amp; Activate Account</span>
-              </button>
-
-              <button type="button" class="fc-link-btn" id="otpBackBtn" style="align-self:center;">← Back to Sign Up</button>
-            </form>
-          </div>
-
-          <!-- FORGOT PASSWORD PANEL -->
-          <div id="panelForgot" class="fc-auth-panel hidden">
-            <div>
-              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Forgot Password</h3>
-              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
-                Enter your registered email address. If an account exists, we'll send a 6-digit reset code.
-              </p>
-            </div>
-            <form id="forgotPasswordForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
-              <div class="form-group">
-                <label for="forgotEmail" class="form-label">Email Address <span class="req">*</span></label>
-                <input type="email" id="forgotEmail" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" required />
-                <div class="form-error" data-error-for="email"></div>
-              </div>
-              <button type="submit" class="btn btn-primary" id="forgotSubmitBtn" style="width:100%;padding:12px 18px;">
-                <span>Send Reset Code</span>
-              </button>
-              <button type="button" class="fc-link-btn" id="forgotBackBtn" style="align-self:center;">← Back to Login</button>
-            </form>
-          </div>
-
-          <!-- RESET PASSWORD PANEL -->
-          <div id="panelReset" class="fc-auth-panel hidden">
-            <div>
-              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Reset Your Password</h3>
-              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
-                Enter the 6-digit code sent to <strong id="resetTargetEmail">your email</strong> and choose a new password.
-              </p>
-            </div>
-            <form id="resetPasswordForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
-              <div class="fc-otp-grid" id="resetOtpDigitsWrap" role="group" aria-label="Six digit reset code">
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 1" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 2" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 3" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 4" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 5" />
-                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 6" />
-              </div>
-
-              <div class="form-group">
-                <label for="resetNewPassword" class="form-label">New Password <span class="req">*</span></label>
-                <div class="fc-password-wrap">
-                  <input type="password" id="resetNewPassword" name="newPassword" class="form-control" autocomplete="new-password" placeholder="Enter new password" required />
-                  <button type="button" class="fc-pw-toggle" data-toggle-password="resetNewPassword" aria-label="Show password" aria-pressed="false">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                  </button>
-                </div>
-                <div class="fc-pw-strength" id="resetPwStrength" data-score="0"><span></span><span></span><span></span><span></span></div>
-                <div class="fc-pw-hint" id="resetPwHint">Use 8+ chars with A–Z, a–z, and 0–9</div>
-                <div class="form-error" data-error-for="newPassword"></div>
-              </div>
-
-              <div class="form-group">
-                <label for="resetConfirmPassword" class="form-label">Confirm New Password <span class="req">*</span></label>
-                <input type="password" id="resetConfirmPassword" name="confirmPassword" class="form-control" autocomplete="new-password" placeholder="Re-enter new password" required />
-                <div class="form-error" data-error-for="confirmPassword"></div>
-              </div>
-
-              <button type="submit" class="btn btn-primary" id="resetSubmitBtn" style="width:100%;padding:12px 18px;">
-                <span>Update Password</span>
-              </button>
-              <button type="button" class="fc-link-btn" id="resetBackBtn" style="align-self:center;">← Back to Login</button>
             </form>
           </div>
         </div>
@@ -453,7 +355,7 @@
           <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Appointment Management</h3><p>Keep track of doctors, upcoming visits, follow-ups, and appointment reminders.</p></article>
           <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div><h3>AI Health Summary</h3><p>Generate structured summaries for consultations using your saved health data.</p></article>
           <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Family Chat</h3><p>Coordinate care updates, messages, and attachments inside dedicated family groups.</p></article>
-          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Secure Authentication</h3><p>Email OTP verification, BCrypt passwords, JWT access tokens, and HttpOnly refresh rotation.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Secure Authentication</h3><p>BCrypt passwords, JWT access tokens, and HttpOnly refresh rotation.</p></article>
           <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></div><h3>Family Health Dashboard</h3><p>Unified overview of family members, reminders, privacy guards, and quick actions.</p></article>
         </div>
       </div>
@@ -467,7 +369,7 @@
           <h2>Get started in four simple steps</h2>
         </div>
         <div class="fc-steps-grid">
-          <div class="fc-step-card"><div class="fc-step-num">1</div><h3>Create Your Account</h3><p>Register with your email and confirm ownership using a secure 6-digit OTP.</p></div>
+          <div class="fc-step-card"><div class="fc-step-num">1</div><h3>Create Your Account</h3><p>Register securely with your email and a strong password in seconds.</p></div>
           <div class="fc-step-card"><div class="fc-step-num">2</div><h3>Set Up Your Family</h3><p>Add profiles for parents, spouse, children, and dependents under one household.</p></div>
           <div class="fc-step-card"><div class="fc-step-num">3</div><h3>Organize Health Data</h3><p>Upload reports, add medications, schedule visits, and record health metrics.</p></div>
           <div class="fc-step-card"><div class="fc-step-num">4</div><h3>Manage Family Care</h3><p>Stay on top of reminders, review AI-assisted summaries, and share updates in chat.</p></div>
@@ -483,7 +385,7 @@
           <h2>Designed to protect personal family information</h2>
         </div>
         <div class="fc-sec-grid">
-          <div class="fc-sec-item"><strong>BCrypt &amp; OTP</strong><small>Hashed passwords and single-use hashed 6-digit email OTPs</small></div>
+          <div class="fc-sec-item"><strong>BCrypt Security</strong><small>Passwords are always salted and hashed with BCrypt</small></div>
           <div class="fc-sec-item"><strong>Private Records</strong><small>Each user account is isolated from every other household</small></div>
           <div class="fc-sec-item"><strong>Access Controls</strong><small>JWT authorization verified on protected API endpoints</small></div>
           <div class="fc-sec-item"><strong>Safe Sessions</strong><small>HttpOnly cookies, rotation, reuse detection, and expiry caps</small></div>
@@ -583,7 +485,7 @@
         <button type="button" class="modal-close" data-modal-close aria-label="Close">×</button>
       </div>
       <div class="modal-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.65;">
-        <p>FamCura AI stores account credentials using BCrypt password hashes, protects verification codes using SHA-256 hashes with short expiration windows, and keeps each user's family health data isolated behind authenticated API ownership checks.</p>
+        <p>FamCura AI stores account credentials using BCrypt password hashes and keeps each user's family health data isolated behind authenticated API ownership checks.</p>
         <p>Persistent sessions use rotating HttpOnly cookies with server-enforced inactivity and absolute lifetime limits. You may sign out of all devices or update your privacy preferences anytime in Settings.</p>
       </div>
       <div class="modal-footer">

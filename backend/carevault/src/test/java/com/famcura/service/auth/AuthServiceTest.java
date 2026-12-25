@@ -1,21 +1,14 @@
 package com.famcura.service.auth;
 
 import com.famcura.config.AppProperties;
-import com.famcura.dto.auth.ForgotPasswordRequest;
 import com.famcura.dto.auth.LoginRequest;
-import com.famcura.dto.auth.OtpDispatchResponse;
 import com.famcura.dto.auth.RegisterRequest;
-import com.famcura.dto.auth.ResetPasswordRequest;
-import com.famcura.dto.auth.VerifyEmailRequest;
-import com.famcura.entity.OtpPurpose;
-import com.famcura.entity.PendingRegistration;
 import com.famcura.entity.RefreshToken;
 import com.famcura.entity.Role;
 import com.famcura.entity.User;
 import com.famcura.exception.BadRequestException;
 import com.famcura.exception.ConflictException;
 import com.famcura.exception.UnauthorizedException;
-import com.famcura.repository.PendingRegistrationRepository;
 import com.famcura.repository.RefreshTokenRepository;
 import com.famcura.repository.UserRepository;
 import com.famcura.security.CustomUserDetails;
@@ -39,8 +32,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -50,8 +41,6 @@ class AuthServiceTest {
     @Mock
     private UserRepository userRepository;
     @Mock
-    private PendingRegistrationRepository pendingRegistrationRepository;
-    @Mock
     private RefreshTokenRepository refreshTokenRepository;
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -59,8 +48,6 @@ class AuthServiceTest {
     private AuthenticationManager authenticationManager;
     @Mock
     private JwtService jwtService;
-    @Mock
-    private OtpService otpService;
 
     private AppProperties appProperties;
     private AuthService authService;
@@ -70,12 +57,10 @@ class AuthServiceTest {
         appProperties = new AppProperties();
         authService = new AuthService(
                 userRepository,
-                pendingRegistrationRepository,
                 refreshTokenRepository,
                 passwordEncoder,
                 authenticationManager,
                 jwtService,
-                otpService,
                 appProperties
         );
     }
@@ -87,38 +72,41 @@ class AuthServiceTest {
                 .passwordHash("hashed-pw")
                 .role(Role.USER)
                 .enabled(true)
-                .emailVerified(true)
+                .emailVerified(false)
                 .build();
         user.setId(id);
         return user;
     }
 
     @Test
-    void registerCreatesPendingRegistrationAndSendsOtpWithoutActivatingUser() {
+    void registerNormalizesEmailHashesPasswordAndIssuesCookieSession() {
         RegisterRequest req = new RegisterRequest(
-                "  Rohan Patel  ", "  Rohan@Example.COM ", "StrongPass1", "StrongPass1", "9876543210", true
+                "  Rohan Patel  ", "  Rohan@Example.COM ", "StrongPass1", "StrongPass1", "9876543210", true, true
         );
+        User saved = buildUser(10L, "rohan@example.com");
+
         when(userRepository.existsByEmail("rohan@example.com")).thenReturn(false);
-        when(pendingRegistrationRepository.findByEmail("rohan@example.com")).thenReturn(Optional.empty());
         when(passwordEncoder.encode("StrongPass1")).thenReturn("$2a$10$encoded");
-        when(otpService.getExpirySeconds()).thenReturn(300);
-        when(otpService.getResendCooldownSeconds()).thenReturn(60);
+        when(userRepository.save(any(User.class))).thenReturn(saved);
+        when(jwtService.generateAccessToken(any(CustomUserDetails.class))).thenReturn("access.jwt");
+        when(jwtService.getAccessTokenExpirationSeconds()).thenReturn(900L);
 
-        OtpDispatchResponse res = authService.register(req, "127.0.0.1");
+        AuthService.AuthSessionResult result = authService.register(req, "JUnit");
 
-        assertThat(res.email()).isEqualTo("rohan@example.com");
-        assertThat(res.expiresInSeconds()).isEqualTo(300);
-        verify(pendingRegistrationRepository).save(any(PendingRegistration.class));
-        verify(userRepository, never()).save(any(User.class));
-        verify(otpService).issueAndSendOtp("rohan@example.com", "Rohan Patel", OtpPurpose.REGISTRATION, "127.0.0.1");
+        assertThat(result.response().accessToken()).isEqualTo("access.jwt");
+        assertThat(result.response().refreshToken()).isNull();
+        assertThat(result.rememberMe()).isTrue();
+        assertThat(result.rawRefreshToken()).isNotBlank();
+        assertThat(result.cookieMaxAgeSeconds()).isGreaterThan(Duration.ofDays(29).getSeconds());
+        assertThat(result.response().user().email()).isEqualTo("rohan@example.com");
     }
 
     @Test
     void registerMismatchedPasswordsThrowsBadRequest() {
         RegisterRequest req = new RegisterRequest(
-                "Rohan", "rohan@example.com", "StrongPass1", "Different2", null, true
+                "Rohan", "rohan@example.com", "StrongPass1", "Different2", null, true, false
         );
-        assertThatThrownBy(() -> authService.register(req, "127.0.0.1"))
+        assertThatThrownBy(() -> authService.register(req, "JUnit"))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("match");
     }
@@ -127,39 +115,9 @@ class AuthServiceTest {
     void registerDuplicateEmailThrowsConflict() {
         when(userRepository.existsByEmail("dup@example.com")).thenReturn(true);
         assertThatThrownBy(() -> authService.register(
-                new RegisterRequest("Dup User", "dup@example.com", "StrongPass1", "StrongPass1", null, true),
-                "127.0.0.1"
+                new RegisterRequest("Dup User", "dup@example.com", "StrongPass1", "StrongPass1", null, true, false),
+                "JUnit"
         )).isInstanceOf(ConflictException.class);
-    }
-
-    @Test
-    void verifyEmailActivatesUserDeletesPendingAndIssuesCookieSession() {
-        PendingRegistration pending = PendingRegistration.builder()
-                .fullName("Rohan Patel")
-                .email("rohan@example.com")
-                .passwordHash("$2a$10$encoded")
-                .termsAcceptedAt(Instant.now())
-                .expiresAt(Instant.now().plusSeconds(3600))
-                .build();
-        User saved = buildUser(10L, "rohan@example.com");
-
-        when(userRepository.existsByEmail("rohan@example.com")).thenReturn(false);
-        when(pendingRegistrationRepository.findByEmail("rohan@example.com")).thenReturn(Optional.of(pending));
-        when(userRepository.save(any(User.class))).thenReturn(saved);
-        when(jwtService.generateAccessToken(any(CustomUserDetails.class))).thenReturn("access.jwt");
-        when(jwtService.getAccessTokenExpirationSeconds()).thenReturn(900L);
-
-        AuthService.AuthSessionResult result = authService.verifyEmail(
-                new VerifyEmailRequest("rohan@example.com", "123456", true), "JUnit"
-        );
-
-        assertThat(result.response().accessToken()).isEqualTo("access.jwt");
-        assertThat(result.response().refreshToken()).isNull(); // delivered via HttpOnly cookie only
-        assertThat(result.rememberMe()).isTrue();
-        assertThat(result.rawRefreshToken()).isNotBlank();
-        assertThat(result.cookieMaxAgeSeconds()).isGreaterThan(Duration.ofDays(29).getSeconds());
-        verify(otpService).verifyAndConsumeOtp("rohan@example.com", "123456", OtpPurpose.REGISTRATION);
-        verify(pendingRegistrationRepository).delete(pending);
     }
 
     @Test
@@ -244,31 +202,6 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.refresh(stolenRaw, "JUnit"))
                 .isInstanceOf(UnauthorizedException.class)
                 .hasMessageContaining("revoked");
-        verify(refreshTokenRepository).revokeAllActiveByUser(user);
-    }
-
-    @Test
-    void forgotPasswordDoesNotRevealMissingEmail() {
-        when(userRepository.findByEmail("unknown@example.com")).thenReturn(Optional.empty());
-        when(otpService.getExpirySeconds()).thenReturn(300);
-        when(otpService.getResendCooldownSeconds()).thenReturn(60);
-
-        OtpDispatchResponse res = authService.forgotPassword(new ForgotPasswordRequest("unknown@example.com"), "127.0.0.1");
-
-        assertThat(res.email()).isEqualTo("unknown@example.com");
-        verify(otpService, never()).issueAndSendOtp(any(), any(), any(), any());
-    }
-
-    @Test
-    void resetPasswordUpdatesHashAndRevokesAllActiveSessions() {
-        User user = buildUser(5L, "rohan@example.com");
-        when(userRepository.findByEmail("rohan@example.com")).thenReturn(Optional.of(user));
-        when(passwordEncoder.encode("NewStrongPass1")).thenReturn("$2a$10$newHash");
-
-        authService.resetPassword(new ResetPasswordRequest("rohan@example.com", "123456", "NewStrongPass1", "NewStrongPass1"));
-
-        verify(otpService).verifyAndConsumeOtp("rohan@example.com", "123456", OtpPurpose.PASSWORD_RESET);
-        assertThat(user.getPasswordHash()).isEqualTo("$2a$10$newHash");
         verify(refreshTokenRepository).revokeAllActiveByUser(user);
     }
 }

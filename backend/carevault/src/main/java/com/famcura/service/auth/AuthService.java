@@ -2,16 +2,9 @@ package com.famcura.service.auth;
 
 import com.famcura.config.AppProperties;
 import com.famcura.dto.auth.AuthResponse;
-import com.famcura.dto.auth.ForgotPasswordRequest;
 import com.famcura.dto.auth.LoginRequest;
-import com.famcura.dto.auth.OtpDispatchResponse;
 import com.famcura.dto.auth.RegisterRequest;
-import com.famcura.dto.auth.ResendOtpRequest;
-import com.famcura.dto.auth.ResetPasswordRequest;
 import com.famcura.dto.auth.UserSummaryDto;
-import com.famcura.dto.auth.VerifyEmailRequest;
-import com.famcura.entity.OtpPurpose;
-import com.famcura.entity.PendingRegistration;
 import com.famcura.entity.RefreshToken;
 import com.famcura.entity.Role;
 import com.famcura.entity.User;
@@ -19,7 +12,6 @@ import com.famcura.exception.BadRequestException;
 import com.famcura.exception.ConflictException;
 import com.famcura.exception.ResourceNotFoundException;
 import com.famcura.exception.UnauthorizedException;
-import com.famcura.repository.PendingRegistrationRepository;
 import com.famcura.repository.RefreshTokenRepository;
 import com.famcura.repository.UserRepository;
 import com.famcura.security.CustomUserDetails;
@@ -40,12 +32,10 @@ import org.springframework.util.StringUtils;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
- * Handles registration with mandatory email OTP verification, login with
- * Remember Me session policies, rotating refresh tokens, logout, and
- * OTP-based password reset.
+ * Handles direct registration, login with Remember Me session policies,
+ * rotating HttpOnly refresh tokens, reuse detection, and logout.
  */
 @Slf4j
 @Service
@@ -53,12 +43,10 @@ import java.util.Optional;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final PendingRegistrationRepository pendingRegistrationRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
-    private final OtpService otpService;
     private final AppProperties appProperties;
 
     /**
@@ -74,7 +62,7 @@ public class AuthService {
     }
 
     @Transactional
-    public OtpDispatchResponse register(RegisterRequest request, String clientIp) {
+    public AuthSessionResult register(RegisterRequest request, String userAgent) {
         String normalizedEmail = normalizeEmail(request.email());
 
         if (!request.password().equals(request.confirmPassword())) {
@@ -84,89 +72,20 @@ public class AuthService {
             throw new ConflictException("An account with this email address already exists");
         }
 
-        AppProperties.Otp otpCfg = appProperties.getAuth().getOtp();
-        Instant now = Instant.now();
-        Instant pendingExpiry = now.plus(Duration.ofHours(otpCfg.getPendingRegistrationHours()));
-
-        PendingRegistration pending = pendingRegistrationRepository.findByEmail(normalizedEmail)
-                .orElseGet(PendingRegistration::new);
-        pending.setFullName(request.fullName().trim());
-        pending.setEmail(normalizedEmail);
-        pending.setPasswordHash(passwordEncoder.encode(request.password()));
-        pending.setPhoneNumber(StringUtils.hasText(request.phoneNumber()) ? request.phoneNumber().trim() : null);
-        pending.setTermsAcceptedAt(now);
-        pending.setExpiresAt(pendingExpiry);
-        pendingRegistrationRepository.save(pending);
-
-        otpService.issueAndSendOtp(normalizedEmail, pending.getFullName(), OtpPurpose.REGISTRATION, clientIp);
-        log.info("Initiated pending registration and sent verification OTP");
-
-        return new OtpDispatchResponse(
-                normalizedEmail,
-                otpService.getExpirySeconds(),
-                otpService.getResendCooldownSeconds()
-        );
-    }
-
-    @Transactional(noRollbackFor = BadRequestException.class)
-    public AuthSessionResult verifyEmail(VerifyEmailRequest request, String userAgent) {
-        String normalizedEmail = normalizeEmail(request.email());
-
-        if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new ConflictException("This email address is already verified. Please sign in.");
-        }
-
-        PendingRegistration pending = pendingRegistrationRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new BadRequestException("No pending registration found for this email. Please sign up again."));
-
-        if (pending.getExpiresAt().isBefore(Instant.now())) {
-            pendingRegistrationRepository.delete(pending);
-            throw new BadRequestException("Your registration request has expired. Please sign up again.");
-        }
-
-        otpService.verifyAndConsumeOtp(normalizedEmail, request.otp(), OtpPurpose.REGISTRATION);
-
         User user = User.builder()
-                .fullName(pending.getFullName())
-                .email(pending.getEmail())
-                .passwordHash(pending.getPasswordHash())
-                .phoneNumber(pending.getPhoneNumber())
+                .fullName(request.fullName().trim())
+                .email(normalizedEmail)
+                .passwordHash(passwordEncoder.encode(request.password()))
+                .phoneNumber(StringUtils.hasText(request.phoneNumber()) ? request.phoneNumber().trim() : null)
                 .role(Role.USER)
                 .enabled(true)
-                .emailVerified(true)
+                .emailVerified(false)
                 .build();
 
         User savedUser = userRepository.save(user);
-        pendingRegistrationRepository.delete(pending);
-        log.info("Verified email and activated new user account id={}", savedUser.getId());
+        log.info("Registered new user account id={}", savedUser.getId());
 
         return issueSession(savedUser, request.isRememberMe(), null, userAgent);
-    }
-
-    @Transactional
-    public OtpDispatchResponse resendOtp(ResendOtpRequest request, String clientIp) {
-        String normalizedEmail = normalizeEmail(request.email());
-        OtpPurpose purpose = request.resolvedPurpose();
-
-        if (purpose == OtpPurpose.REGISTRATION) {
-            Optional<PendingRegistration> pending = pendingRegistrationRepository.findByEmail(normalizedEmail);
-            if (pending.isPresent() && pending.get().getExpiresAt().isAfter(Instant.now())
-                    && !userRepository.existsByEmail(normalizedEmail)) {
-                otpService.issueAndSendOtp(normalizedEmail, pending.get().getFullName(), OtpPurpose.REGISTRATION, clientIp);
-            }
-        } else {
-            Optional<User> user = userRepository.findByEmail(normalizedEmail);
-            if (user.isPresent() && user.get().isEnabled()) {
-                otpService.issueAndSendOtp(normalizedEmail, user.get().getFullName(), OtpPurpose.PASSWORD_RESET, clientIp);
-            }
-        }
-
-        // Neutral response prevents email enumeration.
-        return new OtpDispatchResponse(
-                normalizedEmail,
-                otpService.getExpirySeconds(),
-                otpService.getResendCooldownSeconds()
-        );
     }
 
     @Transactional
@@ -216,7 +135,6 @@ public class AuthService {
             throw new UnauthorizedException("Your session was revoked for security. Please sign in again.");
         }
 
-        // Enforce absolute session expiration (cannot be extended indefinitely by refreshing)
         Instant absoluteExpiry = storedToken.getSessionExpiresAt() != null
                 ? storedToken.getSessionExpiresAt()
                 : storedToken.getExpiresAt();
@@ -226,7 +144,6 @@ public class AuthService {
             throw new UnauthorizedException("Your session has expired. Please sign in again.");
         }
 
-        // Enforce inactivity timeout
         AppProperties.Session sessionCfg = appProperties.getAuth().getSession();
         Instant lastActivity = storedToken.getLastActivityAt() != null
                 ? storedToken.getLastActivityAt()
@@ -249,7 +166,6 @@ public class AuthService {
         storedToken.setReplacedByTokenHash(newRefreshHash);
         refreshTokenRepository.save(storedToken);
 
-        // Preserve original absoluteExpiry & rememberMe flag; update lastActivityAt
         RefreshToken replacement = RefreshToken.builder()
                 .tokenHash(newRefreshHash)
                 .user(user)
@@ -294,43 +210,6 @@ public class AuthService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         refreshTokenRepository.revokeAllActiveByUser(user);
-    }
-
-    @Transactional
-    public OtpDispatchResponse forgotPassword(ForgotPasswordRequest request, String clientIp) {
-        String normalizedEmail = normalizeEmail(request.email());
-        Optional<User> userOpt = userRepository.findByEmail(normalizedEmail);
-        if (userOpt.isPresent() && userOpt.get().isEnabled()) {
-            otpService.issueAndSendOtp(normalizedEmail, userOpt.get().getFullName(), OtpPurpose.PASSWORD_RESET, clientIp);
-        }
-
-        // Always return neutral response to prevent email enumeration.
-        return new OtpDispatchResponse(
-                normalizedEmail,
-                otpService.getExpirySeconds(),
-                otpService.getResendCooldownSeconds()
-        );
-    }
-
-    @Transactional(noRollbackFor = BadRequestException.class)
-    public void resetPassword(ResetPasswordRequest request) {
-        String normalizedEmail = normalizeEmail(request.email());
-        if (!request.newPassword().equals(request.confirmPassword())) {
-            throw new BadRequestException("New password and confirmation password do not match");
-        }
-
-        otpService.verifyAndConsumeOtp(normalizedEmail, request.otp(), OtpPurpose.PASSWORD_RESET);
-
-        User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new BadRequestException("Invalid or expired password reset request."));
-
-        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
-        user.setEmailVerified(true);
-        userRepository.save(user);
-
-        // Revoke all existing active sessions after password reset.
-        int revoked = refreshTokenRepository.revokeAllActiveByUser(user);
-        log.info("Password reset completed for userId={}; revoked {} active session(s)", user.getId(), revoked);
     }
 
     @Transactional(readOnly = true)

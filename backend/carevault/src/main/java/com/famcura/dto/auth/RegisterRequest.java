@@ -8,8 +8,6 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Payload for {@code POST /api/v1/auth/register}.
- * Starts a pending registration and emails a 6-digit OTP; does not activate
- * an account until {@code /api/v1/auth/verify-email} succeeds.
  */
 public record RegisterRequest(
         @NotBlank(message = "Full name is required")
@@ -36,6 +34,11 @@ public record RegisterRequest(
         String phoneNumber,
 
         @AssertTrue(message = "You must accept the Terms of Service and Privacy Policy")
-        Boolean acceptTerms
+        Boolean acceptTerms,
+
+        Boolean rememberMe
 ) {
+    public boolean isRememberMe() {
+        return Boolean.TRUE.equals(rememberMe);
+    }
 }
