@@ -165,8 +165,27 @@
     const minDelay = prefersReducedMotion() ? wait(180) : wait(MIN_DISPLAY_MS);
 
     if (!API || !API.isAuthenticated()) {
-      setStatusText("Preparing welcome experience", true);
-      await minDelay;
+      if (API && typeof API.hasRememberHint === "function" && API.hasRememberHint()) {
+        setStatusText("Restoring your secure session", true);
+        try {
+          const results = await Promise.all([
+            withTimeout(API.auth.restoreSession(), AUTH_TIMEOUT_MS),
+            minDelay
+          ]);
+          if (results[0]) {
+            markVisited();
+            setStatusText("Welcome back — opening Dashboard", false);
+            await wait(prefersReducedMotion() ? 0 : 180);
+            navigateWithFade("dashboard.html");
+            return;
+          }
+        } catch (_) {
+          // Fall through to normal welcome/login flow
+        }
+      } else {
+        setStatusText("Preparing welcome experience", true);
+        await minDelay;
+      }
 
       if (!hasVisitedBefore()) {
         showFirstTimeWelcome();

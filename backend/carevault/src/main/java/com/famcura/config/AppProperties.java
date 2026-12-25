@@ -27,6 +27,8 @@ public class AppProperties {
     private Cors cors = new Cors();
     private WebPush webPush = new WebPush();
     private Reminder reminder = new Reminder();
+    private Mail mail = new Mail();
+    private Auth auth = new Auth();
 
     @Getter
     @Setter
@@ -88,5 +90,49 @@ public class AppProperties {
         private boolean schedulerEnabled = true;
         private long pollIntervalMs = 60_000L;
         private int lookaheadHours = 24;
+    }
+
+    @Getter
+    @Setter
+    public static class Mail {
+        private String from = "";
+    }
+
+    @Getter
+    @Setter
+    public static class Auth {
+        private Session session = new Session();
+        private Otp otp = new Otp();
+        private Cookie cookie = new Cookie();
+    }
+
+    @Getter
+    @Setter
+    public static class Session {
+        /** Absolute max lifetime for Remember Me sessions (never extended indefinitely). */
+        private int rememberMeMaxDays = 30;
+        /** Inactivity timeout for persistent sessions (reset on meaningful authenticated activity). */
+        private int inactivityTimeoutDays = 14;
+        /** Server-side max lifetime for normal non-Remember-Me logins. */
+        private int normalSessionHours = 12;
+    }
+
+    @Getter
+    @Setter
+    public static class Otp {
+        private int expiryMinutes = 5;
+        private int maxAttempts = 5;
+        private int resendCooldownSeconds = 60;
+        private int maxPerEmailPerHour = 5;
+        private int maxPerIpPerHour = 20;
+        private int pendingRegistrationHours = 24;
+    }
+
+    @Getter
+    @Setter
+    public static class Cookie {
+        private String name = "famcura_refresh";
+        private boolean secure = false;
+        private String sameSite = "Lax";
     }
 }

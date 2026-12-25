@@ -9,9 +9,11 @@
   // Replace with your live Render backend URL + "/api/v1" after deploying famcura-api
   const PROD_API_BASE = "https://famcura-api.onrender.com/api/v1";
   const ACCESS_TOKEN_KEY = "famcura_access_token";
-  const REFRESH_TOKEN_KEY = "famcura_refresh_token";
   const USER_CACHE_KEY = "famcura_user_summary";
+  const LEGACY_REFRESH_TOKEN_KEY = "famcura_refresh_token";
+  const REMEMBER_HINT_KEY = "famcura_session_hint";
 
+  let memoryAccessToken = null;
   let inflightRefresh = null;
 
   class ApiError extends Error {
@@ -38,7 +40,27 @@
     return isLocalHost() ? LOCAL_API_BASE : PROD_API_BASE;
   }
 
-  function readStorage(key) {
+  function readSessionStorage(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSessionStorage(key, value) {
+    try {
+      if (value === null || value === undefined) {
+        window.sessionStorage.removeItem(key);
+      } else {
+        window.sessionStorage.setItem(key, value);
+      }
+    } catch (_) {
+      // Ignore storage access errors.
+    }
+  }
+
+  function readLocalStorage(key) {
     try {
       return window.localStorage.getItem(key);
     } catch (_) {
@@ -46,7 +68,7 @@
     }
   }
 
-  function writeStorage(key, value) {
+  function writeLocalStorage(key, value) {
     try {
       if (value === null || value === undefined) {
         window.localStorage.removeItem(key);
@@ -58,23 +80,41 @@
     }
   }
 
+  // Clean up any legacy refresh token previously kept in localStorage.
+  writeLocalStorage(LEGACY_REFRESH_TOKEN_KEY, null);
+  writeLocalStorage(ACCESS_TOKEN_KEY, null);
+
   function saveSession(authResponse) {
     if (!authResponse) return;
-    writeStorage(ACCESS_TOKEN_KEY, authResponse.accessToken || null);
-    writeStorage(REFRESH_TOKEN_KEY, authResponse.refreshToken || null);
+    memoryAccessToken = authResponse.accessToken || null;
+    writeSessionStorage(ACCESS_TOKEN_KEY, memoryAccessToken);
+    writeLocalStorage(LEGACY_REFRESH_TOKEN_KEY, null);
     if (authResponse.user) {
-      writeStorage(USER_CACHE_KEY, JSON.stringify(authResponse.user));
+      writeSessionStorage(USER_CACHE_KEY, JSON.stringify(authResponse.user));
+    }
+    if (authResponse.rememberMe) {
+      writeLocalStorage(REMEMBER_HINT_KEY, "1");
+    } else {
+      writeLocalStorage(REMEMBER_HINT_KEY, null);
     }
   }
 
   function clearSession() {
-    writeStorage(ACCESS_TOKEN_KEY, null);
-    writeStorage(REFRESH_TOKEN_KEY, null);
-    writeStorage(USER_CACHE_KEY, null);
+    memoryAccessToken = null;
+    writeSessionStorage(ACCESS_TOKEN_KEY, null);
+    writeSessionStorage(USER_CACHE_KEY, null);
+    writeLocalStorage(ACCESS_TOKEN_KEY, null);
+    writeLocalStorage(LEGACY_REFRESH_TOKEN_KEY, null);
+    writeLocalStorage(USER_CACHE_KEY, null);
+    writeLocalStorage(REMEMBER_HINT_KEY, null);
+  }
+
+  function hasRememberHint() {
+    return readLocalStorage(REMEMBER_HINT_KEY) === "1";
   }
 
   function getCachedUser() {
-    const raw = readStorage(USER_CACHE_KEY);
+    const raw = readSessionStorage(USER_CACHE_KEY);
     if (!raw) return null;
     try {
       return JSON.parse(raw);
@@ -85,15 +125,11 @@
 
   function setCachedUser(user) {
     if (!user) return;
-    writeStorage(USER_CACHE_KEY, JSON.stringify(user));
+    writeSessionStorage(USER_CACHE_KEY, JSON.stringify(user));
   }
 
   function getAccessToken() {
-    return readStorage(ACCESS_TOKEN_KEY);
-  }
-
-  function getRefreshToken() {
-    return readStorage(REFRESH_TOKEN_KEY);
+    return memoryAccessToken || readSessionStorage(ACCESS_TOKEN_KEY);
   }
 
   function isAuthenticated() {
@@ -111,12 +147,6 @@
   }
 
   async function performRefresh() {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
-      clearSession();
-      return false;
-    }
-
     if (inflightRefresh) {
       return inflightRefresh;
     }
@@ -125,8 +155,9 @@
       try {
         const res = await fetch(getApiBase() + "/auth/refresh", {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken: refreshToken })
+          body: "{}"
         });
         const payload = await parseJsonSafe(res);
         if (!res.ok || !payload || !payload.success || !payload.data) {
@@ -166,6 +197,7 @@
     try {
       response = await fetch(getApiBase() + path, {
         method: method,
+        credentials: "include",
         headers: headers,
         body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
       });
@@ -178,7 +210,7 @@
       );
     }
 
-    if (response.status === 401 && auth && !isRetry && getRefreshToken()) {
+    if (response.status === 401 && auth && !isRetry) {
       const refreshed = await performRefresh();
       if (refreshed) {
         return request(path, Object.assign({}, opts, { _isRetry: true }));
@@ -212,6 +244,7 @@
       } catch (_) {}
     },
     isAuthenticated: isAuthenticated,
+    hasRememberHint: hasRememberHint,
     getCachedUser: getCachedUser,
     setCachedUser: setCachedUser,
     saveSession: saveSession,
@@ -222,19 +255,33 @@
       register: function (data) {
         return request("/auth/register", { method: "POST", body: data, auth: false });
       },
+      verifyEmail: function (data) {
+        return request("/auth/verify-email", { method: "POST", body: data, auth: false });
+      },
+      resendOtp: function (data) {
+        return request("/auth/resend-otp", { method: "POST", body: data, auth: false });
+      },
       login: function (data) {
         return request("/auth/login", { method: "POST", body: data, auth: false });
       },
+      forgotPassword: function (data) {
+        return request("/auth/forgot-password", { method: "POST", body: data, auth: false });
+      },
+      resetPassword: function (data) {
+        return request("/auth/reset-password", { method: "POST", body: data, auth: false });
+      },
+      restoreSession: function () {
+        return performRefresh();
+      },
       logout: async function () {
-        const refreshToken = getRefreshToken();
         try {
-          if (refreshToken) {
-            await request("/auth/logout", {
-              method: "POST",
-              body: { refreshToken: refreshToken },
-              auth: false
-            });
-          }
+          await request("/auth/logout", {
+            method: "POST",
+            body: {},
+            auth: false
+          });
+        } catch (_) {
+          // Always clear client session even if server is unreachable.
         } finally {
           clearSession();
         }

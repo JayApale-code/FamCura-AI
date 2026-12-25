@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign In — FamCura</title>
+  <title>FamCura AI — Every Family. Every Health Record. Every Care.</title>
+  <meta name="description" content="FamCura AI brings your family's medical records, medications, health metrics, appointments, and care coordination together in one secure platform." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -11,49 +12,602 @@
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/animations.css" />
   <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="css/loader.css" />
+  <link rel="stylesheet" href="css/auth-landing.css" />
 </head>
-<body>
-  <main class="auth-page">
-    <div class="card auth-card animate-page">
-      <div class="auth-brand">
-        <div class="brand-mark-logo" aria-hidden="true" style="width:46px;height:46px;border-radius:13px;">
-          <img src="assets/famcura-logo.svg" alt="" />
+<body class="fc-landing-body">
+
+  <!-- Sticky Responsive Navigation -->
+  <header class="fc-nav" id="home">
+    <div class="fc-container fc-nav-inner">
+      <a href="#home" class="fc-nav-brand">
+        <img src="assets/famcura-logo.svg" alt="FamCura AI logo" />
+        <span class="fc-nav-brand-name">Fam<span>Cura</span> AI</span>
+      </a>
+
+      <ul class="fc-nav-links" id="landingNavLinks">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About Project</a></li>
+        <li><a href="#why">Why FamCura</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#developer">About Developer</a></li>
+      </ul>
+
+      <div class="fc-nav-actions">
+        <button type="button" class="fc-theme-toggle" id="landingThemeToggle" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <a href="#auth" class="btn btn-ghost btn-sm" data-open-auth="login">Login</a>
+        <a href="#auth" class="btn btn-primary btn-sm" data-open-auth="signup">Get Started</a>
+        <button type="button" class="fc-nav-burger" id="landingBurger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="landingNavLinks">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="fc-hero">
+      <div class="fc-container fc-hero-grid">
+        <div>
+          <span class="fc-eyebrow">AI-Powered Family Health Management</span>
+          <h1>Every Family. Every Health Record. <span>Every Care.</span></h1>
+          <p class="fc-hero-desc">
+            FamCura AI brings your family's health information together in one secure and intelligent platform. Organize medical records, manage medications, track health metrics, schedule appointments, and stay connected with your family.
+          </p>
+          <div class="fc-hero-actions">
+            <a href="#auth" class="btn btn-primary" data-open-auth="signup">Create Your Account</a>
+            <a href="#auth" class="btn btn-secondary" data-open-auth="login">Already Have an Account? Login</a>
+          </div>
+          <div class="fc-hero-trust">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Email OTP Verified Accounts
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Rotating JWT &amp; HttpOnly Sessions
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              Private Family Workspace
+            </span>
+          </div>
         </div>
-        <div class="brand-text">
-          <span class="brand-name">FamCura</span>
-          <span class="brand-tagline">AI-Powered Family Health Management</span>
+
+        <!-- Clean Workspace Visual Preview -->
+        <div class="fc-preview-card animate-card" aria-label="FamCura AI dashboard preview">
+          <div class="fc-preview-bar">
+            <div class="fc-preview-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>FamCura Family Workspace · Preview</span>
+          </div>
+          <div class="fc-preview-body">
+            <div class="fc-preview-kpis">
+              <div class="fc-preview-kpi">
+                <strong>Family</strong>
+                <small>Profiles &amp; Blood Groups</small>
+              </div>
+              <div class="fc-preview-kpi">
+                <strong>Vault</strong>
+                <small>Reports &amp; Prescriptions</small>
+              </div>
+              <div class="fc-preview-kpi">
+                <strong>Metrics</strong>
+                <small>Trends with Chart.js</small>
+              </div>
+            </div>
+            <div class="fc-preview-list">
+              <div class="fc-preview-row">
+                <span>Morning Medication Schedule</span>
+                <span class="fc-preview-badge is-green">Reminders Active</span>
+              </div>
+              <div class="fc-preview-row">
+                <span>Medical Report Review</span>
+                <span class="fc-preview-badge">AI Summary Assisted</span>
+              </div>
+              <div class="fc-preview-row">
+                <span>Upcoming Follow-Up Appointment</span>
+                <span class="fc-preview-badge is-blue">Scheduled</span>
+              </div>
+              <div class="fc-preview-row">
+                <span>Emergency SOS Snapshot Card</span>
+                <span class="fc-preview-badge">Ready</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <h1 class="auth-heading">Sign in to FamCura</h1>
-      <p class="auth-subheading">Every Family. Every Health Record. Every Care.</p>
-
-      <div id="authAlert" class="auth-alert hidden" role="alert"></div>
-
-      <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:16px;">
-        <div class="form-group">
-          <label for="loginEmail" class="form-label">Email Address <span class="req">*</span></label>
-          <input type="email" id="loginEmail" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" required />
-          <div class="form-error" data-error-for="email"></div>
+    <!-- Authentication Section (Primary Action Area) -->
+    <section class="fc-section fc-section-alt" id="auth">
+      <div class="fc-container fc-auth-grid">
+        <div class="fc-auth-aside">
+          <span class="fc-eyebrow">Secure Access</span>
+          <h2>Sign in or verify your new family account</h2>
+          <p>
+            Every account is protected with mandatory email OTP verification, BCrypt password hashing, short-lived JWT access tokens, and rotating HttpOnly refresh sessions.
+          </p>
+          <div class="fc-trust-list">
+            <div class="fc-trust-item">
+              <div class="fc-trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              </div>
+              <div>
+                <strong>Mandatory 6-Digit Email OTP</strong>
+                <span>Accounts activate only after confirming email ownership. Codes expire in 5 minutes and are stored hashed.</span>
+              </div>
+            </div>
+            <div class="fc-trust-item">
+              <div class="fc-trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div>
+                <strong>Smart Remember Me Policy</strong>
+                <span>Persistent login lasts up to 30 days max with a 14-day inactivity timeout enforced on the server.</span>
+              </div>
+            </div>
+            <div class="fc-trust-item">
+              <div class="fc-trust-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <strong>No Long-Lived Tokens in localStorage</strong>
+                <span>Refresh credentials use HttpOnly cookies with automatic token rotation and reuse detection.</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="loginPassword" class="form-label">Password <span class="req">*</span></label>
-          <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required />
-          <div class="form-error" data-error-for="password"></div>
+        <!-- Tabbed Auth Card -->
+        <div class="fc-auth-card">
+          <div class="fc-auth-tabs" id="authTabsWrap" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="fc-auth-tab is-active" id="tabLogin" role="tab" aria-selected="true">LOGIN</button>
+            <button type="button" class="fc-auth-tab" id="tabSignup" role="tab" aria-selected="false">SIGN UP</button>
+          </div>
+
+          <div id="authAlert" class="auth-alert hidden" role="alert" style="margin-bottom:14px;"></div>
+
+          <!-- LOGIN PANEL -->
+          <div id="panelLogin" class="fc-auth-panel">
+            <form id="loginForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label for="loginEmail" class="form-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="loginEmail" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" required />
+                <div class="form-error" data-error-for="email"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPassword" class="form-label">Password <span class="req">*</span></label>
+                <div class="fc-password-wrap">
+                  <input type="password" id="loginPassword" name="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required />
+                  <button type="button" class="fc-pw-toggle" data-toggle-password="loginPassword" aria-label="Show password" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="form-error" data-error-for="password"></div>
+              </div>
+
+              <div class="fc-auth-row">
+                <label class="fc-check-label">
+                  <input type="checkbox" id="loginRememberMe" name="rememberMe" />
+                  <span>Remember me <small style="color:var(--text-muted);">(up to 30 days)</small></span>
+                </label>
+                <button type="button" class="fc-link-btn" id="openForgotBtn">Forgot password?</button>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>Login</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- SIGN UP PANEL -->
+          <div id="panelSignup" class="fc-auth-panel hidden">
+            <form id="registerForm" novalidate style="display:flex;flex-direction:column;gap:13px;">
+              <div class="form-group">
+                <label for="registerFullName" class="form-label">Full Name <span class="req">*</span></label>
+                <input type="text" id="registerFullName" name="fullName" class="form-control" autocomplete="name" maxlength="120" placeholder="e.g., Asha Rao" required />
+                <div class="form-error" data-error-for="fullName"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="registerEmail" class="form-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="registerEmail" name="email" class="form-control" autocomplete="email" maxlength="180" placeholder="you@example.com" required />
+                <div class="form-error" data-error-for="email"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="registerPhone" class="form-label">Phone Number</label>
+                <input type="tel" id="registerPhone" name="phoneNumber" class="form-control" autocomplete="tel" maxlength="30" placeholder="Optional" />
+                <div class="form-error" data-error-for="phoneNumber"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="registerPassword" class="form-label">Password <span class="req">*</span></label>
+                <div class="fc-password-wrap">
+                  <input type="password" id="registerPassword" name="password" class="form-control" autocomplete="new-password" placeholder="Create a strong password" required />
+                  <button type="button" class="fc-pw-toggle" data-toggle-password="registerPassword" aria-label="Show password" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="fc-pw-strength" id="registerPwStrength" data-score="0"><span></span><span></span><span></span><span></span></div>
+                <div class="fc-pw-hint" id="registerPwHint">Use 8+ chars with A–Z, a–z, and 0–9</div>
+                <div class="form-error" data-error-for="password"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="registerConfirmPassword" class="form-label">Confirm Password <span class="req">*</span></label>
+                <div class="fc-password-wrap">
+                  <input type="password" id="registerConfirmPassword" name="confirmPassword" class="form-control" autocomplete="new-password" placeholder="Re-enter your password" required />
+                  <button type="button" class="fc-pw-toggle" data-toggle-password="registerConfirmPassword" aria-label="Show confirm password" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="form-error" data-error-for="confirmPassword"></div>
+              </div>
+
+              <label class="fc-check-label">
+                <input type="checkbox" id="registerAcceptTerms" name="acceptTerms" required />
+                <span>I accept the <button type="button" class="fc-link-btn" data-open-legal="termsModal">Terms of Service</button> and <button type="button" class="fc-link-btn" data-open-legal="privacyModal">Privacy Policy</button>.</span>
+              </label>
+              <div class="form-error" data-error-for="acceptTerms"></div>
+
+              <label class="fc-check-label">
+                <input type="checkbox" id="registerRememberMe" name="rememberMe" />
+                <span>Keep me signed in on this device after verification</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary" id="registerSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>Send Verification OTP</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- OTP VERIFICATION PANEL -->
+          <div id="panelOtp" class="fc-auth-panel hidden">
+            <div>
+              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Verify Your Email</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
+                Enter the 6-digit code sent to <strong id="otpTargetEmail">your email</strong>.
+              </p>
+            </div>
+
+            <form id="otpVerifyForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
+              <div class="fc-otp-grid" id="otpDigitsWrap" role="group" aria-label="Six digit verification code">
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 1" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 2" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 3" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 4" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 5" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Digit 6" />
+              </div>
+
+              <div class="fc-otp-meta">
+                <span>Code expires in <strong id="otpCountdown">05:00</strong></span>
+                <button type="button" class="fc-link-btn" id="otpResendBtn" disabled>Resend in 60s</button>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="otpVerifyBtn" style="width:100%;padding:12px 18px;">
+                <span>Verify &amp; Activate Account</span>
+              </button>
+
+              <button type="button" class="fc-link-btn" id="otpBackBtn" style="align-self:center;">← Back to Sign Up</button>
+            </form>
+          </div>
+
+          <!-- FORGOT PASSWORD PANEL -->
+          <div id="panelForgot" class="fc-auth-panel hidden">
+            <div>
+              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Forgot Password</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
+                Enter your registered email address. If an account exists, we'll send a 6-digit reset code.
+              </p>
+            </div>
+            <form id="forgotPasswordForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
+              <div class="form-group">
+                <label for="forgotEmail" class="form-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="forgotEmail" name="email" class="form-control" autocomplete="email" placeholder="you@example.com" required />
+                <div class="form-error" data-error-for="email"></div>
+              </div>
+              <button type="submit" class="btn btn-primary" id="forgotSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>Send Reset Code</span>
+              </button>
+              <button type="button" class="fc-link-btn" id="forgotBackBtn" style="align-self:center;">← Back to Login</button>
+            </form>
+          </div>
+
+          <!-- RESET PASSWORD PANEL -->
+          <div id="panelReset" class="fc-auth-panel hidden">
+            <div>
+              <h3 style="margin:0 0 6px;font-family:var(--font-sans);">Reset Your Password</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--text-secondary);">
+                Enter the 6-digit code sent to <strong id="resetTargetEmail">your email</strong> and choose a new password.
+              </p>
+            </div>
+            <form id="resetPasswordForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
+              <div class="fc-otp-grid" id="resetOtpDigitsWrap" role="group" aria-label="Six digit reset code">
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 1" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 2" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 3" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 4" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 5" />
+                <input type="text" inputmode="numeric" maxlength="1" class="fc-otp-digit" aria-label="Reset digit 6" />
+              </div>
+
+              <div class="form-group">
+                <label for="resetNewPassword" class="form-label">New Password <span class="req">*</span></label>
+                <div class="fc-password-wrap">
+                  <input type="password" id="resetNewPassword" name="newPassword" class="form-control" autocomplete="new-password" placeholder="Enter new password" required />
+                  <button type="button" class="fc-pw-toggle" data-toggle-password="resetNewPassword" aria-label="Show password" aria-pressed="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <div class="fc-pw-strength" id="resetPwStrength" data-score="0"><span></span><span></span><span></span><span></span></div>
+                <div class="fc-pw-hint" id="resetPwHint">Use 8+ chars with A–Z, a–z, and 0–9</div>
+                <div class="form-error" data-error-for="newPassword"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="resetConfirmPassword" class="form-label">Confirm New Password <span class="req">*</span></label>
+                <input type="password" id="resetConfirmPassword" name="confirmPassword" class="form-control" autocomplete="new-password" placeholder="Re-enter new password" required />
+                <div class="form-error" data-error-for="confirmPassword"></div>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="resetSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>Update Password</span>
+              </button>
+              <button type="button" class="fc-link-btn" id="resetBackBtn" style="align-self:center;">← Back to Login</button>
+            </form>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width:100%;margin-top:4px;padding:12px 18px;">
-          <span>Sign In</span>
-        </button>
-      </form>
+    <!-- About Project -->
+    <section class="fc-section" id="about">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">About FamCura AI</span>
+          <h2>One calm, organized home for family health</h2>
+          <p>Families often manage medical reports, prescriptions, medications, appointments, and health updates across separate apps, paper files, and chat threads.</p>
+        </div>
+        <div class="fc-two-col">
+          <article class="fc-info-card">
+            <h3>The Real-World Problem</h3>
+            <p>When a doctor asks for an older prescription, a blood group, or last month's lab reading, digging through folders and messaging apps creates avoidable stress for patients and caregivers.</p>
+          </article>
+          <article class="fc-info-card">
+            <h3>How FamCura AI Helps</h3>
+            <p>FamCura AI brings family profiles, medical records, schedules, metrics, reminders, and family chat under one private account — with optional AI-assisted summaries that help you organize and review information before doctor visits.</p>
+          </article>
+        </div>
+        <div class="fc-disclaimer">
+          <strong>Important Notice:</strong> AI features in FamCura AI are designed to help organize and summarize information only. They do not provide medical diagnoses, guarantee accuracy, or replace qualified healthcare professionals.
+        </div>
+      </div>
+    </section>
 
-      <p class="auth-footer-text">
-        New to FamCura? <a href="register.html">Create an account</a>
-      </p>
-    </div>
+    <!-- Why FamCura -->
+    <section class="fc-section fc-section-alt" id="why">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">Why FamCura AI</span>
+          <h2>Built around real household care challenges</h2>
+          <p>Practical solutions to the everyday hurdles of keeping a family's healthcare organized.</p>
+        </div>
+        <div class="fc-ps-grid">
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Scattered Medical Records</strong><small>Paper slips and separate phones</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Centralized Medical Vault</strong><small>Structured uploads &amp; timeline</small></div>
+          </div>
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Forgetting Medicines</strong><small>Missed daily doses &amp; refills</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Schedules &amp; Reminders</strong><small>Dose tracking &amp; alerts</small></div>
+          </div>
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Difficulty Tracking Health</strong><small>Values lost across lab sheets</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Family Health Metrics</strong><small>Visual charts &amp; history</small></div>
+          </div>
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Missed Appointments</strong><small>Forgotten follow-up dates</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Appointment Management</strong><small>Visit tracking &amp; reminders</small></div>
+          </div>
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Hard-to-Read Reports</strong><small>Dense clinical terminology</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>AI-Assisted Summaries</strong><small>Clear structured overviews</small></div>
+          </div>
+          <div class="fc-ps-card">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Fragmented Communication</strong><small>Updates buried in generic chats</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Family Chat</strong><small>Shared care updates in context</small></div>
+          </div>
+          <div class="fc-ps-card" style="grid-column:1 / -1;">
+            <div><div class="fc-ps-label is-problem">Problem</div><strong>Disorganized Family Healthcare</strong><small>No single view across parents, spouse, and children</small></div>
+            <div class="fc-ps-arrow" aria-hidden="true">→</div>
+            <div><div class="fc-ps-label is-solution">Solution</div><strong>Centralized Family Health Management</strong><small>Dedicated profiles, emergency snapshots, and dashboard overview</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Features Showcase -->
+    <section class="fc-section" id="features">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">Features</span>
+          <h2>Everything implemented in FamCura AI</h2>
+          <p>All features below are part of the current FamCura AI application.</p>
+        </div>
+        <div class="fc-features-grid">
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></div><h3>Family Members Management</h3><p>Create, edit, organize, and designate primary profiles for household members.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div><h3>Medical Vault</h3><p>Upload, categorize, search, preview, and audit prescriptions and lab reports.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg></div><h3>Medication Management</h3><p>Track prescriptions, schedules, dose statuses, refills, and inventory counts.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h3>Medicine Reminders</h3><p>Configurable dose reminders and optional Web Push notification support.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><h3>Health Metrics</h3><p>Log and chart blood pressure, glucose, hemoglobin, and other vitals over time.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Appointment Management</h3><p>Keep track of doctors, upcoming visits, follow-ups, and appointment reminders.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div><h3>AI Health Summary</h3><p>Generate structured summaries for consultations using your saved health data.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>Family Chat</h3><p>Coordinate care updates, messages, and attachments inside dedicated family groups.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Secure Authentication</h3><p>Email OTP verification, BCrypt passwords, JWT access tokens, and HttpOnly refresh rotation.</p></article>
+          <article class="fc-info-card"><div class="fc-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></div><h3>Family Health Dashboard</h3><p>Unified overview of family members, reminders, privacy guards, and quick actions.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="fc-section fc-section-alt">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">How It Works</span>
+          <h2>Get started in four simple steps</h2>
+        </div>
+        <div class="fc-steps-grid">
+          <div class="fc-step-card"><div class="fc-step-num">1</div><h3>Create Your Account</h3><p>Register with your email and confirm ownership using a secure 6-digit OTP.</p></div>
+          <div class="fc-step-card"><div class="fc-step-num">2</div><h3>Set Up Your Family</h3><p>Add profiles for parents, spouse, children, and dependents under one household.</p></div>
+          <div class="fc-step-card"><div class="fc-step-num">3</div><h3>Organize Health Data</h3><p>Upload reports, add medications, schedule visits, and record health metrics.</p></div>
+          <div class="fc-step-card"><div class="fc-step-num">4</div><h3>Manage Family Care</h3><p>Stay on top of reminders, review AI-assisted summaries, and share updates in chat.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Security -->
+    <section class="fc-section">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">Privacy &amp; Security</span>
+          <h2>Designed to protect personal family information</h2>
+        </div>
+        <div class="fc-sec-grid">
+          <div class="fc-sec-item"><strong>BCrypt &amp; OTP</strong><small>Hashed passwords and single-use hashed 6-digit email OTPs</small></div>
+          <div class="fc-sec-item"><strong>Private Records</strong><small>Each user account is isolated from every other household</small></div>
+          <div class="fc-sec-item"><strong>Access Controls</strong><small>JWT authorization verified on protected API endpoints</small></div>
+          <div class="fc-sec-item"><strong>Safe Sessions</strong><small>HttpOnly cookies, rotation, reuse detection, and expiry caps</small></div>
+          <div class="fc-sec-item"><strong>Protected Files</strong><small>Validated uploads with UUID keys and path-traversal checks</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About the Developer -->
+    <section class="fc-section fc-section-alt" id="developer">
+      <div class="fc-container">
+        <div class="fc-section-head">
+          <span class="fc-eyebrow">About the Developer</span>
+          <h2>Built by Jay Apale</h2>
+        </div>
+        <article class="fc-dev-card">
+          <img src="assets/developer-jay.png" alt="Jay Apale, creator of FamCura AI" class="fc-dev-photo" />
+          <div>
+            <h3 style="font-family:var(--font-sans);font-size:1.45rem;margin:0 0 4px;">Jay Apale</h3>
+            <p style="margin:0 0 12px;color:var(--accent-primary);font-weight:600;font-size:0.9rem;">Creator &amp; Developer · Computer Science Engineering, Priyadarshini College of Engineering</p>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.93rem;">
+              FamCura AI was built to turn a scattered, stressful part of household life into a calm and organized digital workspace — helping families track records, medications, visits, and health metrics with clarity and privacy.
+            </p>
+            <div class="fc-tech-chips" aria-label="Technologies used in FamCura AI">
+              <span>Java</span>
+              <span>Spring Boot</span>
+              <span>Spring Security</span>
+              <span>JWT Authentication</span>
+              <span>MySQL</span>
+              <span>HTML</span>
+              <span>CSS</span>
+              <span>JavaScript</span>
+              <span>Gemini AI</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a href="https://github.com/JayApale-code" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">GitHub Profile</a>
+              <a href="https://jayapale-code.github.io/Jay-Portfolio/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Portfolio</a>
+              <a href="https://github.com/JayApale-code/FamCura-AI" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Project Repository</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
+
+  <!-- Footer -->
+  <footer class="fc-footer">
+    <div class="fc-container">
+      <div class="fc-footer-grid">
+        <div>
+          <a href="#home" class="fc-nav-brand" style="margin-bottom:10px;">
+            <img src="assets/famcura-logo.svg" alt="" style="width:32px;height:32px;" />
+            <span class="fc-nav-brand-name">Fam<span>Cura</span> AI</span>
+          </a>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Every Family. Every Health Record. Every Care. A secure family health management platform built with Java, Spring Boot, MySQL, and Gemini AI.</p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About Project</a></li>
+            <li><a href="#why">Why FamCura</a></li>
+            <li><a href="#developer">About Developer</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Features</h4>
+          <ul>
+            <li><a href="#features">Family Profiles</a></li>
+            <li><a href="#features">Medical Vault</a></li>
+            <li><a href="#features">Medications &amp; Metrics</a></li>
+            <li><a href="#features">AI Summary &amp; Chat</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Links &amp; Legal</h4>
+          <ul>
+            <li><a href="https://github.com/JayApale-code" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href="https://jayapale-code.github.io/Jay-Portfolio/" target="_blank" rel="noopener noreferrer">Developer Portfolio</a></li>
+            <li><button type="button" data-open-legal="privacyModal">Privacy Policy</button></li>
+            <li><button type="button" data-open-legal="termsModal">Terms &amp; Conditions</button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="fc-footer-bottom">
+        <span>© 2026 FamCura AI. Developed by Jay Apale.</span>
+        <span>AI insights assist organization only and do not replace medical advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop hidden" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="privacyTitle">Privacy Policy</h3>
+        <button type="button" class="modal-close" data-modal-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.65;">
+        <p>FamCura AI stores account credentials using BCrypt password hashes, protects verification codes using SHA-256 hashes with short expiration windows, and keeps each user's family health data isolated behind authenticated API ownership checks.</p>
+        <p>Persistent sessions use rotating HttpOnly cookies with server-enforced inactivity and absolute lifetime limits. You may sign out of all devices or update your privacy preferences anytime in Settings.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms Modal -->
+  <div class="modal-backdrop hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="termsTitle">Terms &amp; Conditions</h3>
+        <button type="button" class="modal-close" data-modal-close aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.65;">
+        <p>FamCura AI is provided to help families organize medical records, medication schedules, appointments, and health metrics. Always confirm extracted or AI-summarized information before relying on it.</p>
+        <p>FamCura AI does not offer medical diagnoses or emergency dispatch services. Consult a qualified doctor for medical decisions.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" data-modal-close>Close</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/loader.js"></script>

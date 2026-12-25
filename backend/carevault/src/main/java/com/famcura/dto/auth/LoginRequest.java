@@ -12,6 +12,11 @@ public record LoginRequest(
         String email,
 
         @NotBlank(message = "Password is required")
-        String password
+        String password,
+
+        Boolean rememberMe
 ) {
+    public boolean isRememberMe() {
+        return Boolean.TRUE.equals(rememberMe);
+    }
 }

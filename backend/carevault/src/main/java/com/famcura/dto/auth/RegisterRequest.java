@@ -1,5 +1,6 @@
 package com.famcura.dto.auth;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -7,6 +8,8 @@ import jakarta.validation.constraints.Size;
 
 /**
  * Payload for {@code POST /api/v1/auth/register}.
+ * Starts a pending registration and emails a 6-digit OTP; does not activate
+ * an account until {@code /api/v1/auth/verify-email} succeeds.
  */
 public record RegisterRequest(
         @NotBlank(message = "Full name is required")
@@ -26,7 +29,13 @@ public record RegisterRequest(
         )
         String password,
 
+        @NotBlank(message = "Please confirm your password")
+        String confirmPassword,
+
         @Size(max = 30, message = "Phone number must not exceed 30 characters")
-        String phoneNumber
+        String phoneNumber,
+
+        @AssertTrue(message = "You must accept the Terms of Service and Privacy Policy")
+        Boolean acceptTerms
 ) {
 }

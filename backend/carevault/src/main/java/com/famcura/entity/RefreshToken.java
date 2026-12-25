@@ -54,4 +54,19 @@ public class RefreshToken extends BaseEntity {
 
     @Column(name = "replaced_by_token_hash", length = 64)
     private String replacedByTokenHash;
+
+    @Column(name = "remember_me", nullable = false)
+    @Builder.Default
+    private boolean rememberMe = false;
+
+    /** Absolute maximum expiry for this session chain (never extended on refresh). */
+    @Column(name = "session_expires_at")
+    private Instant sessionExpiresAt;
+
+    /** Timestamp of last meaningful authenticated activity for inactivity timeout. */
+    @Column(name = "last_activity_at")
+    private Instant lastActivityAt;
+
+    @Column(name = "user_agent", length = 255)
+    private String userAgent;
 }

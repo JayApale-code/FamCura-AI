@@ -1,6 +1,7 @@
 /* ==========================================================================
-   FamCura / CareVault AI — Full-App Motion & Micro-Interaction System
-   GPU-accelerated (transform/opacity). Zero external libraries.
+   FamCura / CareVault AI — Smooth 60fps Animation System
+   Lightweight GPU-only animations (transform & opacity only).
+   No heavy blur() repaints, no animation stacking, zero external libraries.
    Respects prefers-reduced-motion.
    ========================================================================== */
 
@@ -8,11 +9,11 @@
 @keyframes cvFadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -21,40 +22,25 @@
   to { opacity: 1; }
 }
 
-@keyframes cvPopIn {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.96);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(-2px) scale(1.01);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 @keyframes cvModalIn {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.95);
+    transform: translate3d(0, 12px, 0) scale(0.975);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes cvModalOut {
   from {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateY(10px) scale(0.97);
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
 }
 
@@ -70,22 +56,22 @@
 @keyframes cvToastIn {
   from {
     opacity: 0;
-    transform: translateX(26px) scale(0.95);
+    transform: translate3d(20px, 0, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes cvToastOut {
   from {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateX(28px) scale(0.94);
+    transform: translate3d(22px, 0, 0) scale(0.96);
   }
 }
 
@@ -100,42 +86,18 @@
     transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.82);
+    opacity: 0.5;
+    transform: scale(0.85);
   }
-}
-
-@keyframes cvPulseRing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.55);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(20, 184, 166, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
-  }
-}
-
-@keyframes cvFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
-@keyframes cvAuraDrift {
-  0% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(24px, -18px) scale(1.06); }
-  66% { transform: translate(-18px, 14px) scale(0.97); }
-  100% { transform: translate(0, 0) scale(1); }
 }
 
 @keyframes cvRipple {
   from {
     transform: scale(0);
-    opacity: 0.35;
+    opacity: 0.25;
   }
   to {
-    transform: scale(2.8);
+    transform: scale(2.4);
     opacity: 0;
   }
 }
@@ -145,69 +107,17 @@
   to { transform: scaleX(0.92); }
 }
 
-@keyframes cvSlideLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes cvActiveBar {
-  from {
-    opacity: 0;
-    transform: scaleY(0.2);
-  }
-  to {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-}
-
-/* ---------- Ambient Healthcare Aura (subtle, non-distracting) ---------- */
+/* ---------- Subtle Static Background Tint (zero repaint cost) ---------- */
 .main-area {
-  position: relative;
-  overflow-x: hidden;
+  background-image:
+    radial-gradient(640px 340px at 96% -4%, rgba(20, 184, 166, 0.065), transparent 70%),
+    radial-gradient(520px 300px at 14% 102%, rgba(2, 132, 199, 0.045), transparent 70%);
 }
 
-.main-area::before,
-.main-area::after {
-  content: "";
-  position: fixed;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(80px);
-  opacity: 0.16;
-  animation: cvAuraDrift 18s ease-in-out infinite;
-}
-
-.main-area::before {
-  top: -120px;
-  right: -80px;
-  background: radial-gradient(circle, var(--teal-600), transparent 70%);
-}
-
-.main-area::after {
-  bottom: -140px;
-  left: 18%;
-  background: radial-gradient(circle, var(--blue-600), transparent 70%);
-  animation-delay: -9s;
-  opacity: 0.12;
-}
-
-[data-theme="dark"] .main-area::before { opacity: 0.18; }
-[data-theme="dark"] .main-area::after { opacity: 0.14; }
-
-.page-content,
-.topbar {
-  position: relative;
-  z-index: 1;
+[data-theme="dark"] .main-area {
+  background-image:
+    radial-gradient(640px 340px at 96% -4%, rgba(20, 184, 166, 0.09), transparent 70%),
+    radial-gradient(520px 300px at 14% 102%, rgba(56, 189, 248, 0.07), transparent 70%);
 }
 
 /* ---------- Smooth Theme Switch ---------- */
@@ -216,21 +126,20 @@
 .theme-transitioning *::before,
 .theme-transitioning *::after {
   transition:
-    background-color 280ms var(--ease-in-out),
-    border-color 280ms var(--ease-in-out),
-    color 220ms var(--ease-in-out),
-    box-shadow 280ms var(--ease-in-out) !important;
+    background-color 240ms var(--ease-in-out),
+    border-color 240ms var(--ease-in-out),
+    color 200ms var(--ease-in-out) !important;
 }
 
 /* ---------- Page & Route Transitions ---------- */
 .animate-page {
-  animation: cvFadeSlideUp 420ms var(--ease-out) both;
+  animation: cvFadeSlideUp 280ms var(--ease-out) both;
 }
 
 .cv-page-leaving {
   opacity: 0 !important;
-  transform: translateY(-8px) !important;
-  transition: opacity 180ms ease-in, transform 180ms ease-in !important;
+  transform: translate3d(0, -6px, 0) !important;
+  transition: opacity 140ms ease-out, transform 140ms ease-out !important;
 }
 
 .cv-page-progress {
@@ -238,87 +147,34 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 2.5px;
   background: linear-gradient(90deg, var(--teal-600), var(--blue-600), var(--green-600));
   transform-origin: left center;
   z-index: 200;
   pointer-events: none;
-  animation: cvProgressSlide 450ms var(--ease-out) forwards;
-  box-shadow: 0 0 12px rgba(20, 184, 166, 0.55);
+  animation: cvProgressSlide 320ms var(--ease-out) forwards;
 }
 
-/* ---------- Staggered Cards & Scroll Reveal ---------- */
+/* ---------- Clean Staggered Card Entrance (single animation, no stacking) ---------- */
 .animate-card {
-  animation: cvFadeSlideUp 360ms var(--ease-out) both;
-  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+  animation: cvFadeSlideUp 260ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 35ms);
 }
 
 .cv-pop-in {
-  animation: cvPopIn 380ms var(--ease-out) both;
-  animation-delay: calc(var(--stagger-index, 0) * 45ms);
+  animation: cvFadeSlideUp 240ms var(--ease-out) both;
 }
 
-.cv-reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 460ms var(--ease-out),
-    transform 460ms var(--ease-out);
-  transition-delay: calc(var(--stagger-index, 0) * 50ms);
-}
-
-.cv-reveal.cv-revealed {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ---------- Interactive Cards & Liquid-Glass Cursor Glow ---------- */
-.card,
+/* ---------- Lightweight Interactive Hover States ---------- */
 .kpi-card,
-.quick-action-item {
-  transition:
-    transform 240ms var(--ease-out),
-    box-shadow 260ms var(--ease-out),
-    border-color 240ms var(--ease-out),
-    background-color 220ms var(--ease-out);
-}
-
-.kpi-card,
-.quick-action-item,
 .member-card,
 .vault-card,
 .med-card,
 .appt-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.kpi-card::after,
-.quick-action-item::after,
-.member-card::after,
-.vault-card::after,
-.med-card::after,
-.appt-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(20, 184, 166, 0.13),
-    transparent 65%
-  );
-  transition: opacity 280ms ease;
-}
-
-.kpi-card:hover::after,
-.quick-action-item:hover::after,
-.member-card:hover::after,
-.vault-card:hover::after,
-.med-card:hover::after,
-.appt-card:hover::after {
-  opacity: 1;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
 }
 
 .kpi-card:hover,
@@ -326,127 +182,99 @@
 .vault-card:hover,
 .med-card:hover,
 .appt-card:hover {
-  transform: translateY(-4px);
+  transform: translate3d(0, -2px, 0);
   box-shadow: var(--shadow-md);
   border-color: var(--accent-primary-border);
 }
 
 .kpi-icon {
-  transition: transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 
 .kpi-card:hover .kpi-icon,
 .quick-action-item:hover .kpi-icon {
-  transform: scale(1.09) rotate(-3deg);
+  transform: scale(1.06);
+}
+
+.quick-action-item {
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out);
 }
 
 .quick-action-item:hover {
-  transform: translateX(4px);
+  transform: translate3d(3px, 0, 0);
   border-color: var(--accent-primary-border);
 }
 
 .quick-action-arrow {
-  transition: transform 220ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 
 .quick-action-item:hover .quick-action-arrow {
-  transform: translateX(4px);
+  transform: translate3d(3px, 0, 0);
 }
 
-/* ---------- Sidebar & Navigation Motion ---------- */
-.sidebar .nav-list > li {
-  animation: cvSlideLeft 320ms var(--ease-out) both;
-}
-.sidebar .nav-list > li:nth-child(1) { animation-delay: 20ms; }
-.sidebar .nav-list > li:nth-child(2) { animation-delay: 50ms; }
-.sidebar .nav-list > li:nth-child(3) { animation-delay: 80ms; }
-.sidebar .nav-list > li:nth-child(4) { animation-delay: 110ms; }
-.sidebar .nav-list > li:nth-child(5) { animation-delay: 140ms; }
-.sidebar .nav-list > li:nth-child(6) { animation-delay: 170ms; }
-.sidebar .nav-list > li:nth-child(7) { animation-delay: 200ms; }
-.sidebar .nav-list > li:nth-child(8) { animation-delay: 230ms; }
-
+/* ---------- Sidebar & Navigation ---------- */
 .nav-link {
   position: relative;
   overflow: hidden;
   transition:
-    transform 200ms var(--ease-out),
-    background-color 200ms var(--ease-out),
-    color 200ms var(--ease-out);
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out);
 }
 
 .nav-link svg {
-  transition: transform 240ms var(--ease-out);
+  transition: transform 160ms var(--ease-out);
 }
 
 .nav-link:hover {
-  transform: translateX(3px);
+  transform: translate3d(2px, 0, 0);
 }
 
 .nav-link:hover svg {
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 
 .nav-link.active::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 20%;
-  bottom: 20%;
+  top: 22%;
+  bottom: 22%;
   width: 3px;
   border-radius: 999px;
   background: var(--accent-primary);
-  animation: cvActiveBar 260ms var(--ease-out) both;
 }
 
 .brand-mark-logo {
-  transition: transform 320ms var(--ease-out);
+  transition: transform 220ms var(--ease-out);
 }
 
 .brand-link:hover .brand-mark-logo {
-  transform: scale(1.08) rotate(-4deg);
+  transform: scale(1.05);
 }
 
-/* ---------- Buttons, Sheen Sweep & Ripple ---------- */
+/* ---------- Buttons & Subtle Ripple ---------- */
 .btn {
   position: relative;
   overflow: hidden;
   transition:
-    transform 180ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+    transform 140ms var(--ease-out),
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translate3d(0, -1px, 0);
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.96) translateY(0);
-}
-
-.btn-primary::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -110%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(
-    110deg,
-    transparent,
-    rgba(255, 255, 255, 0.28),
-    transparent
-  );
-  transform: skewX(-20deg);
-  transition: left 520ms var(--ease-out);
-  pointer-events: none;
-}
-
-.btn-primary:hover::before {
-  left: 140%;
+  transform: scale(0.975);
 }
 
 .cv-ripple {
@@ -455,54 +283,18 @@
   background: currentColor;
   pointer-events: none;
   transform: scale(0);
-  animation: cvRipple 520ms ease-out forwards;
+  animation: cvRipple 400ms ease-out forwards;
 }
 
-/* ---------- Live Status Dot Ring ---------- */
+/* ---------- Subtle Live Status Dot ---------- */
 .status-dot {
-  animation: cvPulseRing 2.2s ease-out infinite;
+  animation: cvPulseDot 2.4s ease-in-out infinite;
 }
 
-/* ---------- Forms, Inputs & Floating Empty Icons ---------- */
-input,
-select,
-textarea {
-  transition:
-    border-color 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out),
-    transform 180ms var(--ease-out);
-}
-
-.empty-state svg {
-  animation: cvFloat 3.6s ease-in-out infinite;
-}
-
-/* ---------- Modals, Toasts, Tables & Chat ---------- */
-.modal-backdrop {
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  animation: cvFadeIn 200ms var(--ease-out) both;
-}
-
+/* ---------- Modals ---------- */
 .modal-backdrop.is-open .modal-dialog,
 .modal-backdrop.is-open .modal {
-  animation: cvModalIn 280ms var(--ease-out) both;
-}
-
-table tbody tr {
-  transition: background-color 160ms ease, transform 180ms var(--ease-out);
-}
-
-.chat-message,
-.msg-bubble,
-.chat-bubble {
-  animation: cvPopIn 260ms var(--ease-out) both;
-}
-
-/* ---------- Auth Pages Entrance ---------- */
-.auth-card,
-.auth-shell {
-  animation: cvPopIn 460ms var(--ease-out) both;
+  animation: cvModalIn 220ms var(--ease-out) both;
 }
 
 /* ---------- Reduced Motion Accessibility ---------- */
@@ -514,16 +306,6 @@ table tbody tr {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .main-area::before,
-  .main-area::after {
-    display: none;
-  }
-
-  .cv-reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   .theme-transitioning,

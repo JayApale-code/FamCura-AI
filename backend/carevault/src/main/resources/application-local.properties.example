@@ -21,3 +21,14 @@ GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
 
 # Local file upload folder (relative to backend/carevault working directory)
 STORAGE_LOCAL_DIR=./uploads
+
+# SMTP Email Configuration (for OTP verification & password reset)
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=YOUR_SMTP_EMAIL@example.com
+MAIL_PASSWORD=YOUR_SMTP_APP_PASSWORD
+MAIL_FROM=YOUR_SMTP_EMAIL@example.com
+
+# Session Cookie Settings (use true + None on HTTPS cross-site deployments like Render)
+AUTH_COOKIE_SECURE=false
+AUTH_COOKIE_SAMESITE=Lax
