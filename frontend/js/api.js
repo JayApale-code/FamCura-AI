@@ -319,6 +319,33 @@
       }
     },
 
+    assistant: {
+      listMembers: function () {
+        return request("/assistant/members", { method: "GET" });
+      },
+      parse: function (data) {
+        return request("/assistant/parse", { method: "POST", body: data });
+      },
+      confirmFamilyMember: function (requestId, payload) {
+        return request("/assistant/confirm/family-member", {
+          method: "POST",
+          body: { requestId: requestId, payload: payload }
+        });
+      },
+      confirmAppointment: function (requestId, payload) {
+        return request("/assistant/confirm/appointment", {
+          method: "POST",
+          body: { requestId: requestId, payload: payload }
+        });
+      },
+      confirmMedication: function (requestId, payload) {
+        return request("/assistant/confirm/medication", {
+          method: "POST",
+          body: { requestId: requestId, payload: payload }
+        });
+      }
+    },
+
     vault: {
       getStats: function () {
         return request("/medical-vault/stats", { method: "GET" });
