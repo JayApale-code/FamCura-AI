@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Summary — FamCura AI</title>
-  <meta name="description" content="Contextual, source-traceable family health summaries and smart Q&A inside FamCura AI." />
+  <title>Health Summary — FamCura AI</title>
+  <meta name="description" content="A simple, easy-to-read health overview for every member of your family." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -88,81 +88,108 @@
           <div class="breadcrumb"><span>FamCura</span><span class="breadcrumb-sep">/</span><span class="breadcrumb-current">AI Summary</span></div>
         </div>
         <div class="topbar-right">
-          <button type="button" class="btn btn-primary btn-sm" id="topGenerateBtn">Generate New Summary</button>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="downloadPdfBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Download Health Summary</span>
+          </button>
         </div>
       </header>
 
-      <main class="page-content animate-page">
-        <section class="page-header" style="margin-bottom:14px;">
+      <main class="page-content animate-page sum-simple-page">
+        <!-- Simple Header -->
+        <section class="page-header no-print" style="margin-bottom:18px;">
           <div>
-            <h1 class="page-title">Contextual AI Health Summary</h1>
-            <p class="page-subtitle">Connects your family's documents, unit-safe lab trends, medications, adherence, and profile notes — with full source traceability.</p>
+            <h1 class="page-title">Health Summary</h1>
+            <p class="page-subtitle">Pick a family member to get a clear, easy-to-read overview of their saved health records.</p>
           </div>
         </section>
 
-        <div class="sum-controls">
-          <select id="sumScopeSelect" class="form-control" aria-label="Select family member scope"></select>
-          <select id="sumTypeSelect" class="form-control" aria-label="Select summary type">
-            <option value="COMPREHENSIVE">Comprehensive Health Summary</option>
-            <option value="RECENT_CHANGES">What Changed Recently</option>
-            <option value="DOCTOR_VISIT_PREP">Doctor Visit Preparation</option>
-            <option value="MEDICATION_REVIEW">Medication &amp; Adherence Review</option>
-            <option value="LAB_TRENDS">Compatible Lab Trends</option>
-          </select>
-          <button type="button" class="btn btn-primary btn-sm" id="generateSummaryBtn">Generate Validated Summary</button>
-        </div>
-
-        <section id="freshnessBanner" class="sum-freshness-banner hidden"></section>
-
-        <section class="sum-context-grid" aria-label="Available health context">
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxDocs">—</div><div class="sum-context-lbl">Stored Documents</div></div>
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxVerified">—</div><div class="sum-context-lbl">Verified Reports</div></div>
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxActiveMeds">—</div><div class="sum-context-lbl">Active Medications</div></div>
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxHistMeds">—</div><div class="sum-context-lbl">Historical Meds</div></div>
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxAdherence">—</div><div class="sum-context-lbl">30-Day Adherence</div></div>
-          <div class="card sum-context-card"><div class="sum-context-val" id="ctxAllergy">—</div><div class="sum-context-lbl">Allergy Info</div></div>
+        <!-- Step 1: Select Family Member & Generate -->
+        <section class="card sum-bar-card no-print">
+          <div class="sum-bar-left">
+            <label for="sumMemberSelect" class="form-label" style="margin-bottom:6px;display:block;">Family Member</label>
+            <select id="sumMemberSelect" class="form-control" aria-label="Select family member"></select>
+          </div>
+          <div class="sum-bar-actions">
+            <button type="button" class="btn btn-primary" id="generateSummaryBtn">Generate Health Summary</button>
+            <button type="button" class="btn btn-secondary hidden" id="downloadPdfBtnInline">Download Health Summary</button>
+          </div>
         </section>
 
-        <div class="sum-layout">
-          <!-- Left: Generated Summary View -->
-          <section class="card" style="padding:20px;" id="summaryViewerCard">
-            <div class="sum-disclaimer">
-              <strong>Medical Responsibility Notice:</strong> Summaries organize recorded FamCura facts for educational review and doctor visit preparation. AI never diagnoses diseases, prescribes medicines, or recommends changing/stopping treatment.
+        <!-- Selected Member Snapshot -->
+        <section class="card sum-member-strip hidden" id="sumMemberStrip"></section>
+
+        <!-- Loading State -->
+        <section class="card sum-loading hidden" id="sumLoading" role="status" aria-live="polite">
+          <div class="sum-spinner" aria-hidden="true"></div>
+          <div>
+            <strong>Preparing your health summary...</strong>
+            <div style="font-size:0.84rem;color:var(--text-muted);">Gathering saved profile details, medications, readings, reports, and appointments.</div>
+          </div>
+        </section>
+
+        <!-- Empty Initial State -->
+        <section class="card sum-empty no-print" id="sumEmpty">
+          <h3>Ready when you are</h3>
+          <p>Select a family member above and click <strong>Generate Health Summary</strong> to see their health overview in five simple sections.</p>
+        </section>
+
+        <!-- Error State -->
+        <section class="card sum-error hidden no-print" id="sumError" role="alert"></section>
+
+        <!-- Generated Printable Summary -->
+        <article class="hidden" id="sumReport">
+          <!-- Print-only Report Header -->
+          <div class="sum-print-head">
+            <div>
+              <strong>FamCura AI — Personal Health Summary</strong>
+              <div id="printMemberName"></div>
             </div>
-            <div id="summaryContentArea">
-              <p class="page-subtitle">Click <strong>Generate Validated Summary</strong> to synthesize your available records, or pick a saved summary from the history panel.</p>
+            <div id="printGeneratedDate"></div>
+          </div>
+
+          <!-- AI-Generated Overview -->
+          <section class="card sum-overview-card">
+            <div class="sum-overview-top">
+              <span class="sum-tag" id="sumSourceTag">AI-Generated Overview</span>
+              <span class="sum-meta-date" id="sumGeneratedAt"></span>
             </div>
+            <p class="sum-overview-text" id="sumOverviewText"></p>
           </section>
 
-          <!-- Right: Smart Q&A + Historical Snapshots -->
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <section class="card" style="padding:20px;">
-              <h2 class="dash-panel-title" style="margin:0 0 6px;">Ask Your Health Records</h2>
-              <p class="page-subtitle" style="margin:0 0 8px;">Answers retrieve actual source records first and clearly state when information is missing.</p>
-              <div class="sum-qa-chips">
-                <button type="button" class="sum-qa-chip" data-ask="What has changed in my health records recently?">What changed recently?</button>
-                <button type="button" class="sum-qa-chip" data-ask="Which medications are currently recorded?">Active medications</button>
-                <button type="button" class="sum-qa-chip" data-ask="Compare my last two blood reports">Compare blood reports</button>
-                <button type="button" class="sum-qa-chip" data-ask="Do I have any allergies recorded?">Allergy check</button>
-                <button type="button" class="sum-qa-chip" data-ask="Which medical information is missing from my profile?">Missing info</button>
-                <button type="button" class="sum-qa-chip" data-ask="What should I discuss with my doctor?">Doctor questions</button>
-              </div>
-              <form id="askRecordsForm">
-                <div style="display:flex;gap:8px;">
-                  <input type="text" id="askInput" class="form-control" required maxlength="500" placeholder="Ask a question about your records..." />
-                  <button type="submit" class="btn btn-primary btn-sm" id="askSubmitBtn">Ask</button>
-                </div>
-              </form>
-              <div id="askAnswerArea" style="margin-top:12px;"></div>
+          <!-- 5 Simple Sections -->
+          <div class="sum-sections-grid">
+            <section class="card sum-section-card" id="secProfile">
+              <h2 class="sum-sec-title">1. Health Profile</h2>
+              <div id="secProfileBody" class="sum-sec-body"></div>
             </section>
 
-            <section class="card" style="padding:20px;">
-              <h2 class="dash-panel-title" style="margin:0 0 10px;">Saved Summary History</h2>
-              <p class="page-subtitle" style="margin:0 0 10px;">Historical snapshots are preserved and flagged when newer records arrive.</p>
-              <div id="summaryHistoryList"></div>
+            <section class="card sum-section-card" id="secMeds">
+              <h2 class="sum-sec-title">2. Current Medications</h2>
+              <div id="secMedsBody" class="sum-sec-body"></div>
+            </section>
+
+            <section class="card sum-section-card" id="secMetrics">
+              <h2 class="sum-sec-title">3. Recent Health Readings</h2>
+              <div id="secMetricsBody" class="sum-sec-body"></div>
+            </section>
+
+            <section class="card sum-section-card" id="secReports">
+              <h2 class="sum-sec-title">4. Medical Reports</h2>
+              <div id="secReportsBody" class="sum-sec-body"></div>
+            </section>
+
+            <section class="card sum-section-card sum-span-full" id="secAppts">
+              <h2 class="sum-sec-title">5. Upcoming Appointments</h2>
+              <div id="secApptsBody" class="sum-sec-body"></div>
             </section>
           </div>
-        </div>
+
+          <!-- Clear Informational Disclaimer -->
+          <div class="sum-disclaimer">
+            <strong>Note:</strong> This summary is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified doctor or pharmacist regarding any health concern or medication.
+          </div>
+        </article>
       </main>
     </div>
   </div>
