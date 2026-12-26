@@ -400,164 +400,62 @@
     </div>
   </div>
 
-  <!-- Add / Edit Medication Modal -->
+  <!-- Add / Edit Medication Modal (Simplified) -->
   <div class="modal-backdrop" id="medicationModal" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="modal-dialog modal-wide">
+    <div class="modal-dialog" style="max-width:520px;">
       <div class="modal-header">
         <div>
           <h2 class="modal-title" id="medModalTitle">Add Medication</h2>
-          <p class="modal-subtitle">Enter exact details from your prescription. FamCura never guesses or suggests dosages.</p>
+          <p class="modal-subtitle">Quickly add your medicine with just the essential details.</p>
         </div>
         <button type="button" class="btn-icon" data-modal-close aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
       <form id="medicationForm">
-        <div class="modal-body" style="max-height:70vh;overflow-y:auto;">
+        <div class="modal-body">
           <input type="hidden" id="medEditId" />
-          <div class="form-grid">
+          <div class="form-grid" style="grid-template-columns:1fr;gap:14px;">
             <div>
-              <label class="form-label" for="medName">Medicine Name *</label>
-              <input type="text" id="medName" class="form-control" required maxlength="160" placeholder="e.g. Metformin" />
+              <label class="form-label" for="medName">Medicine Name <span class="req">*</span></label>
+              <input type="text" id="medName" class="form-control" required maxlength="160" placeholder="e.g., Metformin, Paracetamol" />
             </div>
+
             <div>
-              <label class="form-label" for="medPatient">Patient *</label>
-              <select id="medPatient" class="form-control"></select>
+              <label class="form-label" for="medDosage">Dosage <span class="req">*</span></label>
+              <input type="text" id="medDosage" class="form-control" required maxlength="100" placeholder="e.g., 500 mg, 1 tablet" />
             </div>
+
             <div>
-              <label class="form-label" for="medGeneric">Generic Name</label>
-              <input type="text" id="medGeneric" class="form-control" maxlength="160" />
-            </div>
-            <div>
-              <label class="form-label" for="medBrand">Brand Name</label>
-              <input type="text" id="medBrand" class="form-control" maxlength="160" />
-            </div>
-            <div>
-              <label class="form-label" for="medCategory">Category</label>
-              <input type="text" id="medCategory" class="form-control" maxlength="100" placeholder="e.g. Diabetes, Vitamin, BP" />
-            </div>
-            <div>
-              <label class="form-label" for="medForm">Medicine Form *</label>
-              <select id="medForm" class="form-control" required>
-                <option value="TABLET">Tablet</option>
-                <option value="CAPSULE">Capsule</option>
-                <option value="SYRUP">Syrup</option>
-                <option value="INJECTION">Injection</option>
-                <option value="DROPS">Drops</option>
-                <option value="CREAM">Cream</option>
-                <option value="INHALER">Inhaler</option>
-                <option value="POWDER">Powder</option>
-                <option value="OTHER">Other</option>
+              <label class="form-label" for="medFrequency">Frequency <span class="req">*</span></label>
+              <select id="medFrequency" class="form-control" required>
+                <option value="ONCE_DAILY">Once daily</option>
+                <option value="TWICE_DAILY">Twice daily</option>
+                <option value="THREE_TIMES_DAILY">Three times daily</option>
+                <option value="CUSTOM">As needed</option>
               </select>
             </div>
-            <div>
-              <label class="form-label" for="medDosage">Dosage (from prescription)</label>
-              <input type="text" id="medDosage" class="form-control" maxlength="100" placeholder="e.g. 1 tablet / 5 ml" />
-            </div>
-            <div>
-              <label class="form-label" for="medStrength">Strength</label>
-              <input type="text" id="medStrength" class="form-control" maxlength="80" placeholder="e.g. 500 mg" />
-            </div>
-          </div>
 
-          <div class="med-form-section">
-            <h3 class="med-form-section-title">Prescription Details</h3>
-            <div class="form-grid">
-              <div><label class="form-label" for="medDoctor">Prescribed By</label><input type="text" id="medDoctor" class="form-control" maxlength="150" /></div>
-              <div><label class="form-label" for="medFacility">Hospital / Clinic</label><input type="text" id="medFacility" class="form-control" maxlength="180" /></div>
-              <div><label class="form-label" for="medRxDate">Prescription Date</label><input type="date" id="medRxDate" class="form-control" /></div>
-              <div><label class="form-label" for="medRxRef">Prescription Reference</label><input type="text" id="medRxRef" class="form-control" maxlength="120" /></div>
-              <div style="grid-column:1 / -1;">
-                <label class="form-label" for="medRxDoc">Attach Prescription from Medical Vault</label>
-                <select id="medRxDoc" class="form-control"><option value="">None linked</option></select>
-              </div>
-              <div style="grid-column:1 / -1;"><label class="form-label" for="medRxNotes">Prescription Notes</label><textarea id="medRxNotes" class="form-control" rows="2"></textarea></div>
+            <div id="medTimeGroup">
+              <label class="form-label" for="medTime">Time <span class="req">*</span></label>
+              <input type="time" id="medTime" class="form-control" required value="08:00" />
             </div>
-          </div>
 
-          <div class="med-form-section">
-            <h3 class="med-form-section-title">Dosage Schedule &amp; Duration</h3>
-            <div class="form-grid" style="margin-bottom:10px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
               <div>
-                <label class="form-label" for="medFrequency">Frequency *</label>
-                <select id="medFrequency" class="form-control">
-                  <option value="ONCE_DAILY">Once Daily</option>
-                  <option value="TWICE_DAILY">Twice Daily</option>
-                  <option value="THREE_TIMES_DAILY">Three Times Daily</option>
-                  <option value="FOUR_TIMES_DAILY">Four Times Daily</option>
-                  <option value="CUSTOM">Custom Schedule</option>
-                  <option value="SPECIFIC_DAYS">Specific Days of the Week</option>
-                </select>
+                <label class="form-label" for="medStartDate">Start Date <span class="req">*</span></label>
+                <input type="date" id="medStartDate" class="form-control" required />
               </div>
               <div>
-                <label class="form-label" for="medMeal">Meal Instruction *</label>
-                <select id="medMeal" class="form-control">
-                  <option value="AFTER_FOOD">After Food</option>
-                  <option value="BEFORE_FOOD">Before Food</option>
-                  <option value="WITH_FOOD">With Food</option>
-                  <option value="EMPTY_STOMACH">Empty Stomach</option>
-                  <option value="NO_SPECIFIC">No Specific Instruction</option>
-                </select>
-              </div>
-              <div><label class="form-label" for="medStartDate">Start Date *</label><input type="date" id="medStartDate" class="form-control" required /></div>
-              <div><label class="form-label" for="medEndDate">End Date</label><input type="date" id="medEndDate" class="form-control" /></div>
-              <div style="display:flex;align-items:center;gap:12px;">
-                <label><input type="checkbox" id="medOngoing" /> Ongoing medication</label>
-              </div>
-              <div><label class="form-label" for="medTimezone">Timezone (IANA)</label><input type="text" id="medTimezone" class="form-control" /></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span class="form-label" style="margin:0;">Administration Times * <small style="font-weight:400;color:var(--text-muted);">(Days: blank = every day, or 1=Mon..7=Sun e.g. 1,3,5)</small></span>
-              <button type="button" class="btn btn-secondary btn-sm" id="addSlotBtn">+ Add Time</button>
-            </div>
-            <div id="scheduleSlotsContainer"></div>
-          </div>
-
-          <div class="med-form-section">
-            <h3 class="med-form-section-title">Inventory &amp; Stock Tracking (Optional)</h3>
-            <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;">
-              <input type="checkbox" id="invEnabled" /> Enable stock tracking &amp; low-stock alerts
-            </label>
-            <div class="form-grid">
-              <div><label class="form-label" for="invInitial">Initial / Current Qty</label><input type="number" step="0.01" min="0" id="invInitial" class="form-control" /></div>
-              <div><label class="form-label" for="medUnitsPerDose">Qty Consumed Per Taken Dose</label><input type="number" step="0.01" min="0.01" id="medUnitsPerDose" class="form-control" placeholder="e.g. 1 (never assumed)" /></div>
-              <div>
-                <label class="form-label" for="invUnit">Unit</label>
-                <select id="invUnit" class="form-control">
-                  <option value="TABLETS">Tablets</option>
-                  <option value="CAPSULES">Capsules</option>
-                  <option value="BOTTLES">Bottles</option>
-                  <option value="PACKS">Packs</option>
-                  <option value="MILLILITRES">Millilitres</option>
-                  <option value="UNITS">Units</option>
-                  <option value="INHALATIONS">Inhalations</option>
-                  <option value="DROPS">Drops</option>
-                  <option value="SACHETS">Sachets</option>
-                  <option value="OTHER">Other</option>
-                </select>
-              </div>
-              <div><label class="form-label" for="invThreshold">Low Stock Threshold</label><input type="number" step="0.01" min="0" id="invThreshold" class="form-control" /></div>
-              <div><label class="form-label" for="invPurchase">Purchase Date</label><input type="date" id="invPurchase" class="form-control" /></div>
-              <div><label class="form-label" for="invExpiry">Expiry Date</label><input type="date" id="invExpiry" class="form-control" /></div>
-            </div>
-          </div>
-
-          <div class="med-form-section">
-            <h3 class="med-form-section-title">Instructions &amp; Reminder Controls</h3>
-            <div class="form-grid">
-              <div style="grid-column:1 / -1;"><label class="form-label" for="medSpecial">Special Instructions</label><textarea id="medSpecial" class="form-control" rows="2"></textarea></div>
-              <div><label class="form-label" for="medDoctorNotes">Doctor Notes</label><textarea id="medDoctorNotes" class="form-control" rows="2"></textarea></div>
-              <div><label class="form-label" for="medPatientNotes">Patient Notes</label><textarea id="medPatientNotes" class="form-control" rows="2"></textarea></div>
-              <div style="grid-column:1 / -1;display:flex;gap:18px;flex-wrap:wrap;">
-                <label><input type="checkbox" id="medRemindersEnabled" checked /> Enable Reminders</label>
-                <label><input type="checkbox" id="medSoundEnabled" checked /> Alert Sound</label>
+                <label class="form-label" for="medEndDate">End Date</label>
+                <input type="date" id="medEndDate" class="form-control" />
               </div>
             </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
-          <button type="submit" class="btn btn-primary" id="saveMedBtn">Save Medication</button>
+          <button type="submit" class="btn btn-primary" id="saveMedBtn" style="min-width:160px;">Save Medication</button>
         </div>
       </form>
     </div>

@@ -96,7 +96,9 @@
 
     UI.initShell();
     el("scheduleDateInput").value = state.scheduleDate;
-    el("medTimezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    if (el("medTimezone")) {
+      el("medTimezone").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    }
 
     bindEvents();
     await loadUserSummary();
@@ -143,7 +145,7 @@
           return '<option value="' + d.id + '">' + UI.escapeHtml(d.title + " (" + d.categoryLabel + ")") + "</option>";
         })
       );
-      el("medRxDoc").innerHTML = opts.join("");
+      if (el("medRxDoc")) el("medRxDoc").innerHTML = opts.join("");
     } catch (_) {
       state.vaultDocs = [];
     }
@@ -230,7 +232,7 @@
         html += '<option value="' + m.familyMemberId + '">' + UI.escapeHtml(m.fullName + " (" + UI.formatEnumLabel(m.relationship) + ")") + "</option>";
       }
     });
-    el("medPatient").innerHTML = html;
+    if (el("medPatient")) el("medPatient").innerHTML = html;
   }
 
   // ---------------------------------------------------------------------------
@@ -878,16 +880,25 @@
     el("scheduleSlotsContainer").appendChild(row);
   }
 
+  function syncTimeVisibility() {
+    const freq = el("medFrequency") ? el("medFrequency").value : "ONCE_DAILY";
+    const isAsNeeded = freq === "CUSTOM";
+    const timeGroup = el("medTimeGroup");
+    const timeInput = el("medTime");
+    if (timeGroup) timeGroup.style.display = isAsNeeded ? "none" : "";
+    if (timeInput) timeInput.required = !isAsNeeded;
+  }
+
   function openAddModal() {
+    state.editingBackup = null;
     el("medModalTitle").textContent = "Add Medication";
     el("medicationForm").reset();
     el("medEditId").value = "";
+    el("medFrequency").value = "ONCE_DAILY";
+    el("medTime").value = "08:00";
     el("medStartDate").value = localIsoDate(new Date());
-    el("medTimezone").value = (state.prefs && state.prefs.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    el("medRemindersEnabled").checked = true;
-    el("medSoundEnabled").checked = true;
-    el("scheduleSlotsContainer").innerHTML = "";
-    addSlotRow({ timeOfDay: "08:00", label: "Morning", daysOfWeek: "" });
+    el("medEndDate").value = "";
+    syncTimeVisibility();
     UI.openModal(el("medicationModal"));
   }
 
@@ -896,44 +907,20 @@
       const res = await API.medications.getById(id);
       const m = res && res.data && res.data.medication;
       if (!m) return;
+      state.editingBackup = m;
       el("medModalTitle").textContent = "Edit Medication";
       el("medEditId").value = m.id;
       el("medName").value = m.name || "";
-      el("medPatient").value = m.familyMemberId || "";
-      el("medGeneric").value = m.genericName || "";
-      el("medBrand").value = m.brandName || "";
-      el("medCategory").value = m.category || "";
-      el("medForm").value = m.form || "TABLET";
-      el("medDosage").value = m.dosage || "";
-      el("medStrength").value = m.strength || "";
-      el("medDoctor").value = m.prescribedBy || "";
-      el("medFacility").value = m.facilityName || "";
-      el("medRxDate").value = m.prescriptionDate || "";
-      el("medRxRef").value = m.prescriptionReference || "";
-      el("medRxDoc").value = m.prescriptionDocumentId || "";
-      el("medRxNotes").value = m.prescriptionNotes || "";
-      el("medFrequency").value = m.frequencyType || "ONCE_DAILY";
-      el("medMeal").value = m.mealInstruction || "AFTER_FOOD";
-      el("medStartDate").value = m.startDate || "";
+      el("medDosage").value = m.dosage || m.strength || "";
+      const allowedFreqs = ["ONCE_DAILY", "TWICE_DAILY", "THREE_TIMES_DAILY", "CUSTOM"];
+      el("medFrequency").value = allowedFreqs.includes(m.frequencyType) ? m.frequencyType : "CUSTOM";
+      const firstTime = m.schedules && m.schedules.length && m.schedules[0].timeOfDay
+        ? String(m.schedules[0].timeOfDay).slice(0, 5)
+        : "08:00";
+      el("medTime").value = firstTime;
+      el("medStartDate").value = m.startDate || localIsoDate(new Date());
       el("medEndDate").value = m.endDate || "";
-      el("medOngoing").checked = Boolean(m.ongoing);
-      el("medTimezone").value = m.timezone || "UTC";
-      el("medUnitsPerDose").value = m.unitsPerDose !== null ? m.unitsPerDose : "";
-      el("medSpecial").value = m.specialInstructions || "";
-      el("medDoctorNotes").value = m.doctorNotes || "";
-      el("medPatientNotes").value = m.patientNotes || "";
-      el("medRemindersEnabled").checked = Boolean(m.remindersEnabled);
-      el("medSoundEnabled").checked = Boolean(m.soundEnabled);
-      if (m.inventory) {
-        el("invEnabled").checked = Boolean(m.inventory.stockTrackingEnabled);
-        el("invInitial").value = m.inventory.currentQuantity !== null ? m.inventory.currentQuantity : "";
-        el("invUnit").value = m.inventory.unit || "TABLETS";
-        el("invThreshold").value = m.inventory.lowStockThreshold !== null ? m.inventory.lowStockThreshold : "";
-        el("invPurchase").value = m.inventory.purchaseDate || "";
-        el("invExpiry").value = m.inventory.expiryDate || "";
-      }
-      el("scheduleSlotsContainer").innerHTML = "";
-      (m.schedules && m.schedules.length ? m.schedules : [{ timeOfDay: "08:00" }]).forEach(addSlotRow);
+      syncTimeVisibility();
       UI.openModal(el("medicationModal"));
     } catch (err) {
       UI.toast({ type: "error", title: "Could not load medication", message: err.message });
@@ -942,60 +929,85 @@
 
   async function saveMedication(e) {
     e.preventDefault();
-    const slots = [];
-    el("scheduleSlotsContainer").querySelectorAll(".slot-row").forEach(function (row) {
-      const t = row.querySelector(".slot-time").value;
-      if (t) {
-        slots.push({
-          timeOfDay: t.length === 5 ? t + ":00" : t,
-          label: row.querySelector(".slot-label").value.trim() || null,
-          daysOfWeek: row.querySelector(".slot-days").value.trim() || null,
-          enabled: true
-        });
-      }
-    });
-    if (!slots.length) {
-      UI.toast({ type: "warning", title: "Schedule required", message: "Add at least one administration time." });
+    const name = el("medName").value.trim();
+    const dosage = el("medDosage").value.trim();
+    const frequencyType = el("medFrequency").value;
+    const isAsNeeded = frequencyType === "CUSTOM";
+    const timeVal = el("medTime").value;
+    const startDate = el("medStartDate").value;
+    const endDate = el("medEndDate").value || null;
+
+    if (!name || !dosage || !startDate) {
+      UI.toast({ type: "warning", title: "Required fields", message: "Please fill in medicine name, dosage, and start date." });
+      return;
+    }
+    if (!isAsNeeded && !timeVal) {
+      UI.toast({ type: "warning", title: "Time required", message: "Please pick a reminder time for this medication." });
+      return;
+    }
+    if (endDate && endDate < startDate) {
+      UI.toast({ type: "warning", title: "Invalid dates", message: "End date cannot be before start date." });
       return;
     }
 
+    const prev = state.editingBackup || null;
+    const primaryTime = (timeVal || "09:00").length === 5 ? (timeVal || "09:00") + ":00" : (timeVal || "09:00:00");
+    let schedules;
+    if (prev && Array.isArray(prev.schedules) && prev.schedules.length > 0) {
+      schedules = prev.schedules.map(function (s, idx) {
+        return {
+          timeOfDay: idx === 0 ? primaryTime : s.timeOfDay,
+          label: s.label || null,
+          daysOfWeek: s.daysOfWeek || null,
+          enabled: !isAsNeeded
+        };
+      });
+    } else {
+      schedules = [{ timeOfDay: primaryTime, label: null, daysOfWeek: null, enabled: !isAsNeeded }];
+    }
+
+    const tz = (prev && prev.timezone)
+      || (state.prefs && state.prefs.timezone)
+      || Intl.DateTimeFormat().resolvedOptions().timeZone
+      || "UTC";
+
     const payload = {
-      familyMemberId: el("medPatient").value ? Number(el("medPatient").value) : null,
-      name: el("medName").value.trim(),
-      genericName: el("medGeneric").value.trim() || null,
-      brandName: el("medBrand").value.trim() || null,
-      category: el("medCategory").value.trim() || null,
-      dosage: el("medDosage").value.trim() || null,
-      strength: el("medStrength").value.trim() || null,
-      form: el("medForm").value,
-      prescribedBy: el("medDoctor").value.trim() || null,
-      facilityName: el("medFacility").value.trim() || null,
-      prescriptionDate: el("medRxDate").value || null,
-      prescriptionReference: el("medRxRef").value.trim() || null,
-      prescriptionDocumentId: el("medRxDoc").value ? Number(el("medRxDoc").value) : null,
-      prescriptionNotes: el("medRxNotes").value.trim() || null,
-      frequencyType: el("medFrequency").value,
-      mealInstruction: el("medMeal").value,
-      startDate: el("medStartDate").value,
-      endDate: el("medOngoing").checked ? null : (el("medEndDate").value || null),
-      ongoing: el("medOngoing").checked,
-      timezone: el("medTimezone").value.trim() || "UTC",
-      unitsPerDose: el("medUnitsPerDose").value ? Number(el("medUnitsPerDose").value) : null,
-      specialInstructions: el("medSpecial").value.trim() || null,
-      doctorNotes: el("medDoctorNotes").value.trim() || null,
-      patientNotes: el("medPatientNotes").value.trim() || null,
-      remindersEnabled: el("medRemindersEnabled").checked,
-      soundEnabled: el("medSoundEnabled").checked,
-      schedules: slots,
-      inventory: {
-        stockTrackingEnabled: el("invEnabled").checked,
-        initialQuantity: el("invInitial").value !== "" ? Number(el("invInitial").value) : null,
-        currentQuantity: el("invInitial").value !== "" ? Number(el("invInitial").value) : null,
-        unit: el("invUnit").value,
-        lowStockThreshold: el("invThreshold").value !== "" ? Number(el("invThreshold").value) : null,
-        purchaseDate: el("invPurchase").value || null,
-        expiryDate: el("invExpiry").value || null
-      }
+      familyMemberId: prev ? (prev.familyMemberId || null) : null,
+      name: name,
+      genericName: prev ? (prev.genericName || null) : null,
+      brandName: prev ? (prev.brandName || null) : null,
+      category: prev ? (prev.category || null) : null,
+      dosage: dosage,
+      strength: prev ? (prev.strength || null) : null,
+      form: (prev && prev.form) || "TABLET",
+      prescribedBy: prev ? (prev.prescribedBy || null) : null,
+      facilityName: prev ? (prev.facilityName || null) : null,
+      prescriptionDate: prev ? (prev.prescriptionDate || null) : null,
+      prescriptionReference: prev ? (prev.prescriptionReference || null) : null,
+      prescriptionDocumentId: prev ? (prev.prescriptionDocumentId || null) : null,
+      prescriptionNotes: prev ? (prev.prescriptionNotes || null) : null,
+      frequencyType: frequencyType,
+      mealInstruction: (prev && prev.mealInstruction) || "NO_SPECIFIC",
+      startDate: startDate,
+      endDate: endDate,
+      ongoing: !endDate,
+      timezone: tz,
+      unitsPerDose: prev ? (prev.unitsPerDose !== null ? prev.unitsPerDose : null) : null,
+      specialInstructions: prev ? (prev.specialInstructions || null) : null,
+      doctorNotes: prev ? (prev.doctorNotes || null) : null,
+      patientNotes: prev ? (prev.patientNotes || null) : null,
+      remindersEnabled: prev ? Boolean(prev.remindersEnabled) : !isAsNeeded,
+      soundEnabled: prev ? Boolean(prev.soundEnabled) : true,
+      schedules: schedules,
+      inventory: prev && prev.inventory ? {
+        stockTrackingEnabled: Boolean(prev.inventory.stockTrackingEnabled),
+        initialQuantity: prev.inventory.initialQuantity,
+        currentQuantity: prev.inventory.currentQuantity,
+        unit: prev.inventory.unit || "TABLETS",
+        lowStockThreshold: prev.inventory.lowStockThreshold,
+        purchaseDate: prev.inventory.purchaseDate || null,
+        expiryDate: prev.inventory.expiryDate || null
+      } : null
     };
 
     try {
@@ -1005,8 +1017,9 @@
         UI.toast({ type: "success", title: "Medication updated", message: payload.name + " was saved." });
       } else {
         await API.medications.create(payload);
-        UI.toast({ type: "success", title: "Medication added", message: "Schedules and reminders have been generated." });
+        UI.toast({ type: "success", title: "Medication added", message: isAsNeeded ? payload.name + " saved." : "Reminders have been scheduled." });
       }
+      state.editingBackup = null;
       UI.closeModal(el("medicationModal"));
       await Promise.all([loadStats(), loadAllMedOptions(), loadActiveReminders(), loadTabContent(state.activeTab)]);
     } catch (err) {
@@ -1146,7 +1159,8 @@
   function bindEvents() {
     el("openAddMedBtn").addEventListener("click", openAddModal);
     el("openRemindersQuickBtn").addEventListener("click", function () { switchTab("reminders"); });
-    el("addSlotBtn").addEventListener("click", function () { addSlotRow(); });
+    if (el("addSlotBtn")) el("addSlotBtn").addEventListener("click", function () { addSlotRow(); });
+    if (el("medFrequency")) el("medFrequency").addEventListener("change", syncTimeVisibility);
     el("medicationForm").addEventListener("submit", saveMedication);
 
     document.querySelectorAll(".med-tab-btn").forEach(function (btn) {
