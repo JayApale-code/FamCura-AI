@@ -1,0 +1,454 @@
+/* ==========================================================================
+   FamCura AI — Reusable Liquid Glass Design Layer
+   Loaded after styles.css & module CSS on EVERY page.
+   Balances frosted glass beauty with high-contrast medical readability.
+   ========================================================================== */
+
+/* ---------- 1. Ambient Canvas Background ---------- */
+html,
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+body {
+  background-image: var(--ambient-gradient);
+  background-attachment: fixed;
+  background-size: cover;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+}
+
+.app-shell,
+.main-area {
+  background: transparent;
+  background-image: none !important;
+}
+
+/* ---------- 2. Frosted Glass Surfaces ---------- */
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 8px 0 36px -16px rgba(138, 72, 96, 0.22);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+}
+
+.topbar {
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 6px 24px -12px rgba(138, 72, 96, 0.16);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+}
+
+.card,
+.kpi-card,
+.ah-shortcut-card,
+.fc-info-card,
+.fc-step-card,
+.fc-ps-card,
+.fc-sec-item,
+.fc-dev-card,
+.fc-preview-card,
+.fc-auth-card,
+.auth-card,
+.member-card,
+.vault-card,
+.med-card,
+.appt-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(155%);
+  backdrop-filter: blur(var(--glass-blur-sm)) saturate(155%);
+}
+
+/* High-opacity readable glass for forms, modals, popups & dense info */
+.modal-dialog,
+.modal,
+.toast,
+.dropdown-menu,
+.ah-preview-card,
+.sidebar-user-card {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-lg);
+  -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur-lg)) saturate(170%);
+}
+
+.modal-backdrop {
+  background: var(--bg-backdrop);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Solid-surface fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .sidebar,
+  .topbar,
+  .card,
+  .modal-dialog,
+  .modal,
+  .fc-auth-card,
+  .fc-preview-card {
+    background: var(--bg-surface);
+  }
+}
+
+/* ---------- 3. Medical Readability Safeguards ---------- */
+/* Ensure clinical values, prescriptions, previews, and tables stay crisp */
+.table-wrap,
+table,
+.vault-preview-panel,
+.med-dosage-box,
+.summary-report,
+.prescription-preview,
+.chart-container,
+.metric-chart-card,
+.doc-preview,
+.dosage-card {
+  background: var(--glass-bg-solid);
+}
+
+table thead th {
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-default);
+}
+
+table tbody td {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+table tbody tr:hover {
+  background: var(--accent-primary-soft);
+}
+
+.kpi-value,
+.metric-value,
+.dosage-value,
+.appointment-datetime {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ---------- 4. Sidebar Navigation & Category Pastel Accents ---------- */
+.nav-link {
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.nav-link:hover {
+  background: var(--accent-primary-soft);
+  color: var(--text-primary);
+}
+
+.nav-link.active {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  box-shadow: inset 0 0 0 1px var(--accent-primary-border);
+  font-weight: 600;
+}
+
+.nav-link.active::before {
+  background: var(--brand-accent);
+}
+
+/* Automatic Category-Specific Pastel Icon Accents across all sidebars */
+.sidebar .nav-link[href="family.html"] svg { color: var(--cat-family); }
+.sidebar .nav-link[href="vault.html"] svg { color: var(--cat-vault); }
+.sidebar .nav-link[href="medications.html"] svg { color: var(--cat-medications); }
+.sidebar .nav-link[href="metrics.html"] svg { color: var(--cat-metrics); }
+.sidebar .nav-link[href="appointments.html"] svg { color: var(--cat-appointments); }
+.sidebar .nav-link[href="summary.html"] svg { color: var(--cat-summary); }
+.sidebar .nav-link[href="ai-assistant.html"] svg { color: var(--cat-assistant); }
+.sidebar .nav-link[href="chat.html"] svg { color: var(--cat-chat); }
+.sidebar .nav-link[href="settings.html"] svg { color: var(--cat-settings); }
+
+/* Reusable Category Utility Classes */
+.cat-family { background: var(--cat-family-soft); color: var(--cat-family); border-color: var(--cat-family-border); }
+.cat-vault { background: var(--cat-vault-soft); color: var(--cat-vault); border-color: var(--cat-vault-border); }
+.cat-medications { background: var(--cat-medications-soft); color: var(--cat-medications); border-color: var(--cat-medications-border); }
+.cat-metrics { background: var(--cat-metrics-soft); color: var(--cat-metrics); border-color: var(--cat-metrics-border); }
+.cat-appointments { background: var(--cat-appointments-soft); color: var(--cat-appointments); border-color: var(--cat-appointments-border); }
+.cat-summary { background: var(--cat-summary-soft); color: var(--cat-summary); border-color: var(--cat-summary-border); }
+.cat-assistant { background: var(--cat-assistant-soft); color: var(--cat-assistant); border-color: var(--cat-assistant-border); }
+.cat-chat { background: var(--cat-chat-soft); color: var(--cat-chat); border-color: var(--cat-chat-border); }
+.cat-settings { background: var(--cat-settings-soft); color: var(--cat-settings); border-color: var(--cat-settings-border); }
+
+/* Dashboard Quick Action Icon Harmony */
+.quick-action-item {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.quick-action-item:hover {
+  background: var(--bg-surface);
+  border-color: var(--accent-primary-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- 5. Buttons ---------- */
+.btn-primary {
+  background: linear-gradient(135deg, #C67890 0%, #DFB0BE 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px -6px rgba(184, 110, 132, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #AE6077 0%, #C67890 100%);
+  box-shadow: 0 12px 26px -6px rgba(184, 110, 132, 0.66);
+}
+
+[data-theme="dark"] .btn-primary {
+  background: linear-gradient(135deg, #C97F98 0%, #9E5E76 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px -6px rgba(223, 176, 190, 0.34), inset 0 1px 0 rgba(255, 240, 245, 0.28);
+}
+
+[data-theme="dark"] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #DF9FB3 0%, #B8718A 100%);
+}
+
+.btn-secondary {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary-border);
+  color: var(--accent-primary);
+}
+
+.btn-ghost {
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+/* ---------- 6. Inputs, Selects, Checkboxes & Focus States ---------- */
+.form-control,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+select,
+textarea {
+  background-color: var(--bg-input);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+}
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: none;
+}
+
+.form-control::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-subtle);
+}
+
+.form-label {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--brand-accent);
+}
+
+/* ---------- 7. Badges, Status Chips & Chat Bubbles ---------- */
+.badge-primary,
+.status-chip {
+  background: var(--accent-primary-soft);
+  border: 1px solid var(--accent-primary-border);
+  color: var(--accent-primary);
+}
+
+.ah-avatar-lg {
+  background: linear-gradient(135deg, var(--cat-assistant) 0%, var(--cat-family) 100%);
+}
+
+.ah-msg.is-ai {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--border-default);
+}
+
+.ah-msg.is-user {
+  background: linear-gradient(135deg, #C67890, #DFB0BE);
+  color: #FFFFFF;
+}
+
+/* Landing Page Glass Navigation & Footer */
+.fc-nav {
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md));
+  backdrop-filter: blur(var(--glass-blur-md));
+}
+
+.fc-section-alt {
+  background: rgba(247, 231, 236, 0.38);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-theme="dark"] .fc-section-alt {
+  background: rgba(48, 29, 42, 0.52);
+}
+
+.fc-footer {
+  background: var(--glass-bg-strong);
+  border-top: 1px solid var(--glass-border);
+}
+
+/* ---------- 8. Subtle Custom Scrollbars ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(184, 110, 132, 0.30);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(184, 110, 132, 0.48);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(240, 196, 210, 0.24);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 196, 210, 0.40);
+}
+
+/* ---------- 9. Family Chat — Warm Blush Liquid Glass ---------- */
+.chat-page-wrap {
+  background: transparent;
+  border-top: 1px solid var(--glass-border);
+}
+
+.chat-groups-pane,
+.chat-info-pane {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(160%);
+}
+
+.chat-groups-header,
+.chat-header,
+.chat-composer-wrap,
+.chat-search-bar {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+  backdrop-filter: blur(var(--glass-blur-md)) saturate(165%);
+}
+
+.chat-main-pane,
+.chat-messages-area {
+  background: transparent;
+}
+
+.chat-group-item:hover {
+  background: var(--accent-primary-soft);
+}
+
+.chat-group-item.is-active,
+[data-theme="dark"] .chat-group-item.is-active {
+  background: var(--accent-primary-soft);
+  border-color: var(--accent-primary-border);
+  box-shadow: var(--glass-highlight);
+}
+
+.chat-bubble {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-xs);
+  -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+  backdrop-filter: blur(var(--glass-blur-sm));
+}
+
+.chat-msg-row.is-mine .chat-bubble {
+  background: linear-gradient(135deg, rgba(198, 120, 144, 0.90), rgba(223, 176, 190, 0.88));
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+}
+
+[data-theme="dark"] .chat-msg-row.is-mine .chat-bubble {
+  background: linear-gradient(135deg, rgba(190, 108, 138, 0.82), rgba(142, 78, 108, 0.84));
+  border-color: rgba(246, 204, 220, 0.28);
+  color: #FFFFFF;
+}
+
+.chat-msg-row.is-mine .chat-msg-meta {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.chat-health-card,
+.chat-emoji-popover,
+.chat-reply-banner,
+.chat-invite-box {
+  background: var(--glass-bg-solid);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-sm);
+}
+
+.chat-unread-pill {
+  background: linear-gradient(135deg, #C67890, #DFB0BE);
+  color: #FFFFFF;
+}
+
+/* ---------- 10. Splash Screen Lavender/Blush Harmony ---------- */
+.fc-splash {
+  background-color: var(--bg-app);
+  background-image: var(--ambient-gradient);
+}
+
+/* ---------- 10. Print Safety ---------- */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    background-image: none !important;
+  }
+  .card,
+  .sidebar,
+  .topbar,
+  .modal-dialog {
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

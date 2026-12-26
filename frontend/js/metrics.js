@@ -273,14 +273,14 @@
     svg += '<text x="6" y="' + (P + 4) + '" font-size="11" fill="var(--text-muted)">' + maxY.toFixed(0) + "</text>";
     svg += '<text x="6" y="' + (H - P) + '" font-size="11" fill="var(--text-muted)">' + minY.toFixed(0) + "</text>";
     if (pts.length > 1) {
-      svg += '<polyline fill="none" stroke="#0d9488" stroke-width="2.5" points="' + line1 + '"/>';
-      if (line2) svg += '<polyline fill="none" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,3" points="' + line2 + '"/>';
+      svg += '<polyline fill="none" stroke="var(--brand-accent)" stroke-width="2.5" points="' + line1 + '"/>';
+      if (line2) svg += '<polyline fill="none" stroke="var(--cat-vault)" stroke-width="2.2" stroke-dasharray="5,3" points="' + line2 + '"/>';
     }
     pts.forEach(function (p, i) {
       const cx = sx(i).toFixed(1), cy = sy(p.valuePrimary).toFixed(1);
-      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="#0d9488"><title>' + UI.escapeHtml(p.date + ": " + p.displayValue + " " + trend.unit) + "</title></circle>";
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="var(--brand-accent)"><title>' + UI.escapeHtml(p.date + ": " + p.displayValue + " " + trend.unit) + "</title></circle>";
       if (p.valueSecondary !== null) {
-        svg += '<circle cx="' + cx + '" cy="' + sy(p.valueSecondary).toFixed(1) + '" r="4" fill="#0284c7"><title>' + UI.escapeHtml(p.date + " Diastolic: " + p.valueSecondary + " " + trend.unit) + "</title></circle>";
+        svg += '<circle cx="' + cx + '" cy="' + sy(p.valueSecondary).toFixed(1) + '" r="4" fill="var(--cat-vault)"><title>' + UI.escapeHtml(p.date + " Diastolic: " + p.valueSecondary + " " + trend.unit) + "</title></circle>";
       }
       if (i === 0 || i === pts.length - 1 || pts.length <= 6) {
         svg += '<text x="' + cx + '" y="' + (H - 18) + '" text-anchor="middle" font-size="10" fill="var(--text-muted)">' + UI.escapeHtml(String(p.date).slice(5)) + "</text>";
